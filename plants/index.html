@@ -558,7 +558,32 @@ function simulate(plant, data, env, today) {
     rule: sp.rule(ctx), ctx: ctx
   };
 }
+/* ===== 집 비우는 기간 ===== */
+function awayInfo(today) {
+  var a = DATA && DATA.settings && DATA.settings.away;
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!a || !re.test(a.from || '') || !re.test(a.to || '') || a.to < a.from || today > a.to) return null;
+  return { from: a.from, to: a.to, back: addDays(a.to, 1), gone: today > a.from, departDay: today === a.from };
+}
+// 집을 비우는 동안 돌아오는 예정은 귀가 다음 날로 미뤄 보여주고, 출발 전엔 그 화분을 먼저 챙기게 해요
+function awayView(st, today) {
+  var a = awayInfo(today);
+  if (!a || st.next > a.to) return null;
+  var handled = a.gone || st.lastWater === today || st.checkedToday;
+  if (handled) return { date: a.back, label: '귀가 후 확인', tone: 'away' };
+  return { date: st.next <= today ? today : st.next, label: '출발 전 확인', tone: 'pre' };
+}
+function nextText(st, today) {
+  var av = awayView(st, today);
+  if (av && av.tone === 'away') return relDay(av.date, today) + ' · 귀가 후';
+  return relDay(st.next, today);
+}
+function awayRange(a) { return shortDate(a.from) + '(' + weekday(a.from) + ') ~ ' + shortDate(a.to) + '(' + weekday(a.to) + ')'; }
+
 function statusOf(st, today) {
+  var av = awayView(st, today);
+  if (av && av.tone === 'away') return { key: 'away', label: av.label, bg: '#E2EDF7', fg: '#1D4F7A', bar: '#4A7FB0' };
+  if (av && av.tone === 'pre' && !st.due) return { key: 'pre', label: av.label, bg: '#FBEFD5', fg: '#8A5300', bar: '#E0A030' };
   if (st.due) return { key: 'due', label: '오늘 확인', bg: '#FBE4DA', fg: '#9A3412', bar: '#9A3412' };
   if (daysBetween(today, st.next) <= 2) return { key: 'soon', label: '곧 확인', bg: '#FBEFD5', fg: '#8A5300', bar: '#E0A030' };
   return { key: 'ok', label: '여유', bg: '#E3EFE6', fg: '#24553A', bar: '#4F8A62' };
@@ -654,11 +679,12 @@ function buildAlerts(data, env, states, today) {
   var alerts = [];
   var latest = env.latest(today);
   var plants = plantsSorted(data);
+  var aw = awayInfo(today);
   if (!latest) {
     alerts.push({ level: 'info', tag: '안내', text: '아침 온습도를 입력하면 물 주기 계산이 정확해져요.' });
   } else {
     var age = daysBetween(latest.date, today);
-    if (age >= 3) alerts.push({ level: 'caution', tag: '입력', text: '온습도 입력이 ' + age + '일째 없어요 — 마지막 값으로 계산 중이라 정확도가 낮아요.' });
+    if (age >= 3 && !(aw && aw.gone)) alerts.push({ level: 'caution', tag: '입력', text: '온습도 입력이 ' + age + '일째 없어요 — 마지막 값으로 계산 중이라 정확도가 낮아요.' });
     if (age <= 1) {
       var t = latest.tmin != null && latest.tmin !== '' ? Math.min(+latest.tmin, +latest.temp) : +latest.temp;
       // 온습도계 자리의 식물은 측정값 그대로, 다른 실내 자리는 보통 더 따뜻하니 안심선 아래일 때만 알림
@@ -668,7 +694,7 @@ function buildAlerts(data, env, states, today) {
         var sp = SPECIES[p.species], spot = data.spots[p.spotId];
         if (!sp || !sp.cold || !spot || spot.outdoor || seen[p.species]) return;
         var atThermo = !thermo || p.spotId === thermo;
-        var tail = sp.nightBlind ? ' 밤엔 블라인드를 닫아주세요.' : '';
+        var tail = sp.nightBlind ? (aw && today >= aw.from ? ' 집을 비우는 동안엔 창가에서 떨어뜨려 두세요.' : ' 밤엔 블라인드를 닫아주세요.') : '';
         var where = atThermo ? '' : ' (' + (data.spots[thermo] ? data.spots[thermo].name : '온습도계') + ' 기준)';
         if (t < sp.cold.danger) { seen[p.species] = 1; alerts.push({ level: 'danger', tag: '위험', text: sp.name + ': ' + t + '℃' + where + ' — 위험선(' + sp.cold.danger + '℃) 아래예요. 따뜻한 곳으로 옮겨주세요.' }); }
         else if (t < sp.cold.caution) { seen[p.species] = 1; alerts.push({ level: 'caution', tag: '주의', text: sp.name + ': ' + t + '℃' + where + ' — 안심선(' + sp.cold.caution + '℃) 아래예요.' + tail }); }
@@ -711,14 +737,20 @@ function taskDone(data, today, key) {
 }
 function buildTasks(data, env, states, today) {
   var tasks = [];
+  var aw = awayInfo(today);
+  if (aw && aw.gone) return tasks; // 집을 비운 동안은 할 일을 쉬어요
   var latest = env.latest(today);
   var hasToday = !!(data.readings[today] && !data.readings[today].deleted);
   tasks.push({ key: 'reading', kind: 'reading', title: '아침 온습도 입력', sub: '하루 1번 · 온습도계 위치 기준', done: hasToday });
   var plants = plantsSorted(data);
+  var soonAway = aw && daysBetween(today, aw.from) <= 1;
   plants.forEach(function (p) {
     var st = states[p.id];
+    var av = soonAway ? awayView(st, today) : null;
     if (st.due || st.checkedToday) {
       tasks.push({ key: 'check:' + p.id, kind: 'check', plantId: p.id, title: p.name + ' · 흙 확인', sub: '남은 수분 ' + Math.round(st.M) + '% · ' + st.rule, done: st.checkedToday && !st.due });
+    } else if (av && av.tone === 'pre') {
+      tasks.push({ key: 'check:' + p.id, kind: 'check', plantId: p.id, title: p.name + ' · 출발 전 흙 확인', sub: '집을 비우는 동안 물 예정(' + relDay(st.next, today) + ') · 출발 전에 챙겨 주세요', done: false });
     }
   });
   plants.forEach(function (p) {
@@ -731,7 +763,7 @@ function buildTasks(data, env, states, today) {
         sub: dryDay ? '건조해요(습도 ' + latest.hum + '%) — 아침에 잎 앞뒤로 물이 맺힐 정도로 분무' : '잎 앞뒤에 분무 · 가능하면 매일, 못 해도 주 2~3회',
         done: taskDone(data, today, 'mist:' + p.id) });
     }
-    if (sp.nightBlind && st.ctx.coffeeWinter) {
+    if (sp.nightBlind && st.ctx.coffeeWinter && !(aw && aw.departDay)) {
       tasks.push({ key: 'blind:' + p.id, kind: 'toggle', title: p.name + ' · 밤 블라인드 닫기', sub: '창가 냉기 대책', done: taskDone(data, today, 'blind:' + p.id) });
     }
   });
@@ -998,6 +1030,7 @@ function parseRoute(h) {
   else if (p[0] === 'edit' && p[1]) { r.overlay = 'edit'; r.id = decodeURIComponent(p[1]); }
   else if (p[0] === 'spot' && p[1]) { r.overlay = 'spot'; r.id = decodeURIComponent(p[1]); }
   else if (p[0] === 'water' && p[1]) { r.overlay = 'water'; r.id = decodeURIComponent(p[1]); }
+  else if (p[0] === 'waterall') r.overlay = 'waterall';
   else if (p[0] === 'info' && p[1] && p[2]) { r.overlay = 'info'; r.id = decodeURIComponent(p[1]); r.key = decodeURIComponent(p[2]); }
   return r;
 }
@@ -1070,8 +1103,9 @@ function pageHome(all, today) {
     h += '<div class="banner"><div><b>처음 며칠은 기본값으로 계산해요.</b> 흙 확인 결과가 쌓이면 화분마다 마르는 속도가 맞춰져요. 화분 크기·재질·받침은 각 식물 → <b>화분 정보 수정</b>에서 입력하면 더 정확해져요.</div>' +
       '<button class="x" data-act="banner-off" aria-label="안내 닫기">✕</button></div>';
   }
+  h += awayBanner(all, today);
   h += '<div class="row">' + readingCard(all, today) + weatherCard(today) + alertsCard(all.alerts) + '</div>';
-  h += tasksCard(all.tasks);
+  h += tasksCard(all.tasks, today);
   h += scheduleCard(all, today);
   h += '<section aria-labelledby="all-t" style="display:flex;flex-direction:column;gap:20px"><div class="card-head"><h2 id="all-t" style="margin:0;font-size:19px">전체 식물</h2><a href="#/edit/new" class="btn small">식물 추가</a></div>';
   live(DATA.spots).sort(byOrder).forEach(function (s) {
@@ -1090,6 +1124,24 @@ function pageHome(all, today) {
   h += '</section>';
   h += footer();
   return h + '</div>';
+}
+function awayBanner(all, today) {
+  var aw = awayInfo(today);
+  if (!aw) return '';
+  var plants = plantsSorted(DATA);
+  var pre = plants.filter(function (p) { var v = awayView(all.states[p.id], today); return v && v.tone === 'pre'; });
+  var body;
+  if (aw.gone) {
+    body = '그동안 할 일은 쉬고, 물 예정은 귀가 다음 날인 <b style="display:inline;font-size:inherit">' + esc(longDate(aw.back)) + '</b>로 미뤄 보여줘요.';
+  } else {
+    body = (aw.departDay ? '오늘 출발이에요. ' : esc(relDay(aw.from, today)) + ' 출발이에요. ') +
+      '출발 전에 물을 주고 기록해 두면, 그동안의 물 예정은 ' + esc(longDate(aw.back)) + '로 미뤄 보여줘요. ' +
+      (pre.length ? '출발 전에 챙길 화분: ' + pre.map(function (p) { return esc(p.name); }).join(' · ') : '출발 전에 챙길 화분은 다 챙겼어요.');
+  }
+  return '<div class="note info" role="status"><b>' + esc(awayRange(aw)) + ' 집을 비워요</b>' + body +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
+    (aw.gone ? '' : '<a class="btn small primary" href="#/waterall">한꺼번에 물 줬음 기록</a>') +
+    '<a class="btn small" href="#/settings">기간 수정</a></div></div>';
 }
 function footer() {
   return '<footer class="foot">날씨 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · 계산은 참고용이에요. 최종 판단은 흙 상태로 해주세요.</footer>';
@@ -1140,9 +1192,13 @@ function alertsCard(alerts) {
   alerts.forEach(function (a) { h += '<li><span class="tag ' + a.level + '">' + esc(a.tag) + '</span><span>' + esc(a.text) + '</span></li>'; });
   return h + '</ul></section>';
 }
-function tasksCard(tasks) {
+function tasksCard(tasks, today) {
   var done = tasks.filter(function (t) { return t.done; }).length;
   var h = '<section class="card" aria-labelledby="td-t" style="gap:6px"><div class="card-head" style="padding-bottom:6px"><h2 id="td-t">오늘 할 일</h2><span class="small muted">' + tasks.length + '개 중 ' + done + '개 완료</span></div>';
+  if (!tasks.length) {
+    var aw = awayInfo(today);
+    h += '<p class="s13 muted" style="margin:0">' + (aw ? '집을 비우는 중이라 할 일을 쉬어요. 다녀와서 ' + esc(longDate(aw.back)) + '에 흙 확인부터 해요.' : '오늘은 할 일이 없어요.') + '</p>';
+  }
   tasks.forEach(function (t) {
     h += '<div class="task' + (t.done ? ' done' : '') + '"><div class="t"><b>' + (t.urgent && !t.done ? '<span class="tag caution" style="margin-right:6px">건조</span>' : '') + esc(t.title) + '</b><span class="s13 muted">' + esc(t.sub) + '</span></div>';
     if (t.kind === 'reading') h += t.done ? '<span class="donemark">완료</span>' : '<button type="button" class="btn primary" data-act="focus-reading">입력하기</button>';
@@ -1164,16 +1220,18 @@ function scheduleCard(all, today) {
   var plants = plantsSorted(DATA), groups = {}, later = 0;
   plants.forEach(function (p) {
     var st = all.states[p.id];
-    var d = st.next <= today ? today : st.next;
+    var av = awayView(st, today);
+    var d = av ? av.date : st.next <= today ? today : st.next;
     if (daysBetween(today, d) <= 7) (groups[d] = groups[d] || []).push(p); else later++;
   });
   var days = Object.keys(groups).sort();
+  var awy = awayInfo(today);
   var h = '<section class="card" aria-labelledby="sch-t"><div class="card-head"><h2 id="sch-t">물 주기 예정 (7일)</h2><span class="small muted">예상일이에요 · 그날 흙을 확인하고 결정</span></div>';
   if (!days.length) h += '<p class="s13 muted" style="margin:0">7일 안에 예정된 식물이 없어요.</p>';
   else {
     h += '<ul class="sched">';
     days.forEach(function (d) {
-      h += '<li><span class="sd">' + (d === today ? '오늘' : relDay(d, today)) + '</span><span class="sp">' +
+      h += '<li><span class="sd">' + (d === today ? '오늘' : relDay(d, today)) + (awy && d === awy.back ? ' · 귀가 후' : '') + '</span><span class="sp">' +
         groups[d].map(function (p) { return '<a href="#/plant/' + encodeURIComponent(p.id) + '">' + esc(p.name) + '</a>'; }).join('') + '</span></li>';
     });
     h += '</ul>';
@@ -1191,7 +1249,7 @@ function plantCard(p, st, today) {
     '<span class="rule">' + esc(st.rule) + '</span>' +
     '<div style="display:flex;flex-direction:column;gap:6px"><div class="kv" style="color:var(--ink2)"><span>남은 수분 (추정)' + (p.sustee ? ' <span class="mini">사스티</span>' : '') + '</span><b>' + pct + '%</b></div>' +
     '<div class="gauge" role="img" aria-label="남은 수분 ' + pct + '%"><i style="width:' + pct + '%;background:' + s.bar + '"></i></div></div>' +
-    '<div class="kv"><span>물 예정 ' + relDay(st.next, today) + '</span><span>마지막 물 ' + lastWaterText(st, today) + '</span></div></a>';
+    '<div class="kv"><span>물 예정 ' + nextText(st, today) + '</span><span>마지막 물 ' + lastWaterText(st, today) + '</span></div></a>';
 }
 
 /* ----- 식물 상세 ----- */
@@ -1248,9 +1306,12 @@ function statusCardHtml(p, sp, st, s, spot, all, today) {
   if (st.checks > 0 && Math.abs(st.k - 1) > 0.05) reasons.push('흙 확인 ' + st.checks + '번 반영: 기본보다 ' + Math.round(Math.abs(st.k - 1) * 100) + '% ' + (st.k > 1 ? '빨리' : '천천히') + ' 마르는 화분');
   else if (st.checks === 0) reasons.push('흙 확인 결과가 쌓이면 이 화분에 맞게 보정돼요');
   if (st.snooze && st.snooze > today) reasons.push('지난 흙 확인 결과로 ' + relDay(st.snooze, today) + '까지 확인 보류');
+  var avw = awayView(st, today), awi = awayInfo(today);
+  if (avw && avw.tone === 'away') reasons.push('집 비우는 기간(' + awayRange(awi) + ')이라 원래 예정(' + relDay(st.next, today) + ')을 귀가 다음 날로 미뤄 보여줘요');
+  else if (avw && avw.tone === 'pre') reasons.push('집 비우는 기간(' + awayRange(awi) + ') 중에 물 예정이에요 — 출발 전에 흙을 확인해 주세요');
   return '<section class="card f2" aria-labelledby="st-t"><h2 id="st-t">지금 상태</h2>' +
     '<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span class="s13 muted">남은 수분 (추정)</span><span class="big">' + pct + '%</span></div>' +
-    '<div style="display:flex;flex-direction:column;gap:2px"><span class="s13 muted">다음 물 예정 (흙 확인 후 결정)</span><span style="font-size:22px;font-weight:700;line-height:1.3">' + relDay(st.next, today) + (st.due ? ' · 확인할 때예요' : '') + '</span></div>' +
+    '<div style="display:flex;flex-direction:column;gap:2px"><span class="s13 muted">다음 물 예정 (흙 확인 후 결정)</span><span style="font-size:22px;font-weight:700;line-height:1.3">' + nextText(st, today) + (st.due && !(avw && avw.tone === 'away') ? ' · 확인할 때예요' : '') + '</span></div>' +
     '<div style="display:flex;flex-direction:column;gap:2px"><span class="s13 muted">마지막 물</span><span style="font-size:18px;font-weight:700;line-height:1.3">' + lastWaterText(st, today) + '</span></div>' +
     '<span class="badge" style="background:' + s.bg + ';color:' + s.fg + ';padding:4px 10px">' + s.label + '</span></div>' +
     '<div class="gauge" style="height:10px" role="img" aria-label="남은 수분 ' + pct + '%"><i style="width:' + pct + '%;background:' + s.bar + '"></i></div>' +
@@ -1396,6 +1457,14 @@ function pageSettings(all, today) {
     '<div class="field"><label for="g-token">토큰</label><input id="g-token" name="token" type="password" autocomplete="off" placeholder="' + (own.token ? '저장됨 — 바꿀 때만 입력' : 'github_pat_…') + '"></div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn primary">저장하고 동기화</button><button type="button" class="btn" data-act="sync-now">지금 동기화</button>' +
     (own.token ? '<button type="button" class="btn danger" data-act="gh-clear">따로 넣은 토큰 삭제</button>' : '') + '</div></form>';
+  // 집 비우는 기간
+  var awS = DATA.settings.away, awNow = awayInfo(today);
+  h += '<form class="card" data-form="away" aria-labelledby="aw-t"><div class="card-head"><h2 id="aw-t">집 비우는 기간</h2><span class="small muted">' + (awNow ? esc(awayRange(awNow)) + ' · 설정됨' : '여행·출장 때') + '</span></div>' +
+    '<p class="s13 muted" style="margin:0">이 기간엔 할 일을 쉬고, 그동안 돌아오는 물 예정은 돌아온 다음 날로 미뤄 보여줘요. 출발 전엔 챙길 화분을 알려 줘요. 기간이 끝나면 저절로 해제돼요.</p>' +
+    '<div class="fields"><div class="field"><label for="aw-from">나가는 날</label><input id="aw-from" name="from" type="date" required value="' + esc(awS && awS.from ? awS.from : '') + '"></div>' +
+    '<div class="field"><label for="aw-to">마지막으로 비우는 날 (돌아오는 날)</label><input id="aw-to" name="to" type="date" required value="' + esc(awS && awS.to ? awS.to : '') + '"></div></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn primary">저장</button>' +
+    (awNow ? '<button type="button" class="btn" data-act="away-clear">해제</button>' : '') + '</div></form>';
   // 위치·온습도계
   var sopts = live(DATA.spots).sort(byOrder).filter(function (s) { return !s.outdoor; }).map(function (s) {
     return '<option value="' + esc(s.id) + '"' + (s.id === DATA.settings.thermoSpotId ? ' selected' : '') + '>' + esc(s.name) + '</option>';
@@ -1434,6 +1503,7 @@ function overlayHtml(r, all, today) {
   if (r.overlay === 'spot') return spotSheet(r.id);
   if (r.overlay === 'info') return infoSheet(r.id, r.key);
   if (r.overlay === 'water') return waterSheet(r.id, all, today);
+  if (r.overlay === 'waterall') return waterAllSheet(all, today);
   return '';
 }
 function sheet(title, body, foot, labelId) {
@@ -1549,6 +1619,22 @@ function waterSheet(id, all, today) {
   var foot = '<button type="button" class="btn" data-act="close">취소</button><button type="submit" form="water-form" class="btn primary">기록</button>';
   return sheet('물 줬음 기록', b, foot, 'wt-t');
 }
+function waterAllSheet(all, today) {
+  var aw = awayInfo(today);
+  var b = '<form id="waterall-form" data-form="waterall" style="display:flex;flex-direction:column;gap:18px">' +
+    '<p class="s13" style="margin:0;line-height:1.7;color:var(--ink2)">오늘 물 준 식물에 체크하고 기록하세요. 이미 오늘 기록한 식물은 빼 두었어요.' +
+    (aw ? ' 집을 비우는 동안의 물 예정은 ' + esc(longDate(aw.back)) + '로 미뤄 보여줘요.' : '') + '</p>' +
+    '<div class="step"><h3>오늘 물 준 식물</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px">';
+  plantsSorted(DATA).forEach(function (p) {
+    var st = all.states[p.id];
+    var doneToday = st.lastWater === today;
+    var id = 'wa-' + p.id.replace(/[^a-z0-9_-]/gi, '_');
+    b += '<label class="check" for="' + id + '"><input id="' + id + '" type="checkbox" name="pid" value="' + esc(p.id) + '"' + (doneToday ? ' disabled' : ' checked') + '>' + esc(p.name) + (doneToday ? ' <span class="small muted">(기록됨)</span>' : '') + '</label>';
+  });
+  b += '</div></div><div class="field"><label for="wa-note">메모 (선택)</label><textarea id="wa-note" name="note" style="min-height:70px" placeholder="예: 여행 출발 전"></textarea></div></form>';
+  var foot = '<button type="button" class="btn" data-act="close">취소</button><button type="submit" form="waterall-form" class="btn primary">기록</button>';
+  return sheet('한꺼번에 물 줬음 기록', b, foot, 'wa-t');
+}
 function infoSheet(species, key) {
   var sp = SPECIES[species];
   var tab = INFO_TABS.filter(function (t) { return t.key === key; })[0];
@@ -1566,6 +1652,7 @@ function infoSheet(species, key) {
 function onAct(act, el) {
   var today = todayStr();
   if (act === 'close') return closeOverlay();
+  if (act === 'away-clear') return commit(function (d) { d.settings = Object.assign({}, d.settings, { away: null, updatedAt: Date.now() }); }, '집 비우는 기간을 해제했어요');
   if (act === 'banner-off') { UI.bannerOff = true; saveUI(); return render(); }
   if (act === 'focus-reading') {
     var inp = document.getElementById('r-temp');
@@ -1644,7 +1731,7 @@ function saveCheck(today) {
   scheduleSync();
   var st2 = simulate(p, DATA, buildEnv(DATA, WEATHER), today);
   closeOverlay();
-  toast((v.action === 'water' ? '물 준 것까지 기록했어요' : '기록했어요') + ' · 다음 물 예정 ' + relDay(st2.next, today));
+  toast((v.action === 'water' ? '물 준 것까지 기록했어요' : '기록했어요') + ' · 다음 물 예정 ' + nextText(st2, today));
 }
 function onSubmit(form) {
   var kind = form.getAttribute('data-form');
@@ -1755,7 +1842,27 @@ function onSubmit(form) {
     Store.set(LS.data, DATA); scheduleSync();
     var stw = simulate(DATA.plants[wid], DATA, buildEnv(DATA, WEATHER), today);
     closeOverlay();
-    return toast((ids.length > 1 ? ids.length + '그루 ' : '') + '기록했어요 · 다음 물 예정 ' + relDay(stw.next, today));
+    return toast((ids.length > 1 ? ids.length + '그루 ' : '') + '기록했어요 · 다음 물 예정 ' + nextText(stw, today));
+  }
+  if (kind === 'waterall') {
+    var pids = fd.getAll('pid').filter(function (pid) { return DATA.plants[pid] && !DATA.plants[pid].deleted; });
+    if (!pids.length) return toast('물 준 식물을 골라 주세요');
+    var anote = String(fd.get('note') || '').trim();
+    pids.forEach(function (pid) {
+      var l = newLog({ plantId: pid, type: 'water', date: today, checks: {}, note: anote });
+      DATA.logs[l.id] = l;
+    });
+    Store.set(LS.data, DATA); scheduleSync();
+    closeOverlay();
+    return toast(pids.length + '그루 물 줬음 기록했어요');
+  }
+  if (kind === 'away') {
+    var af = String(fd.get('from') || ''), at = String(fd.get('to') || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(af) || !/^\d{4}-\d{2}-\d{2}$/.test(at)) return toast('날짜를 확인해 주세요');
+    if (at < af) return toast('돌아오는 날이 나가는 날보다 빨라요');
+    if (daysBetween(af, at) > 60) return toast('60일 이내로 입력해 주세요');
+    if (at < today) return toast('이미 지난 기간이에요');
+    return commit(function (d) { d.settings = Object.assign({}, d.settings, { away: { from: af, to: at }, updatedAt: now }); }, '집 비우는 기간을 저장했어요');
   }
   if (kind === 'link') {
     var u = String(fd.get('reminderUrl') || '').trim() || '../';
