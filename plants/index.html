@@ -1518,8 +1518,8 @@ function checkSheet(id, all, today) {
   var sp = SPECIES[p.species] || SPECIES.wilma, st = all.states[id], spot = DATA.spots[p.spotId];
   var sus = CHECK.mode === 'sustee';
   var opts = sus ? [
-    { v: 'moist', b: '파랑', s: '아직 수분이 충분해요' },
-    { v: 'top', b: '흰색', s: '말랐어요' },
+    { v: 'moist', b: '파랑', s: '심 전체가 파래요. 수분이 충분해요' },
+    { v: 'top', b: '흰색', s: '심이 하얘요. 가는 파란 줄이 하나 남아 있어도 흰색이에요' },
     { v: 'dry', b: '흰색 + 화분이 눈에 띄게 가벼움', s: '흰색이 된 지 꽤 지났어요' }
   ] : [
     { v: 'moist', b: '아직 촉촉해요', s: '손가락에 흙이 묻어나요' },
