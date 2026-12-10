@@ -126,6 +126,40 @@
   .btn-danger { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-size: 15px; font-weight: 700; }
   .dialog .btn-line { height: 44px; }
 
+  /* 한자 풀이 */
+  .ja-btn { display: inline; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+  .ja-btn:hover { background: var(--soft); }
+  .kanji-chip { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 700; }
+  .kanji-chip:hover { background: var(--soft); }
+  .dialog.wide { max-width: 640px; gap: 16px; }
+  .dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .dlg-head .ja { font-size: 30px; }
+  .dlg-head .ja.phrase { font-size: 22px; }
+  .dlg-nav { display: flex; gap: 4px; flex: 0 0 auto; }
+  .dlg-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -6px; }
+  .dlg-sum .mean { font-size: 17px; }
+  .kbox { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .kmain { display: flex; align-items: center; gap: 16px; }
+  .kbig { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; flex: 0 0 auto; border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 46px; font-weight: 500; line-height: 1; }
+  .kinfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .hun { margin: 0; font-size: 18px; color: var(--ink2); }
+  .hun b { color: var(--accent); font-size: 20px; }
+  .hun .p { font-size: 13px; color: var(--muted); }
+  .reads { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 16px; }
+  .reads div { display: flex; gap: 10px; align-items: baseline; }
+  .reads dt { flex: 0 0 auto; padding: 1px 8px; border-radius: 6px; background: var(--chip); font-size: 12px; font-weight: 700; color: var(--ink2); }
+  .reads dd { margin: 0; min-width: 0; }
+  .okuri { color: var(--subtle); }
+  .sep { color: var(--line2); margin: 0 6px; }
+  .ex-h { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ex-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ex-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 10px; background: #FAFAF9; color: var(--ink); text-align: left; }
+  button.ex-item:hover { background: var(--soft); }
+  .ex-ja { flex: 0 1 auto; font-size: 18px; line-height: 1.9; }
+  .ex-m { flex: 1 1 auto; min-width: 0; font-size: 14px; color: var(--ink2); }
+  .ex-tag { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--accent); }
+  .knote { margin: 0; font-size: 14px; color: var(--muted); }
+
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px); padding: 12px 20px; border-radius: 999px; background: #1C1917; color: #FFFFFF; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -147,6 +181,13 @@
     .ja { font-size: 24px; }
     .ja.phrase { font-size: 19px; }
     .dialog { padding: 20px 18px; }
+    .dlg-head .ja { font-size: 26px; }
+    .dlg-head .ja.phrase { font-size: 19px; }
+    .kbox { padding: 12px; }
+    .kbig { width: 64px; height: 64px; font-size: 38px; }
+    .ex-item { flex-wrap: wrap; gap: 2px 10px; padding: 8px 10px; }
+    .ex-ja { flex: 1 1 100%; font-size: 17px; }
+    .ex-m { flex: 1 1 0; }
   }
 </style>
 </head>
@@ -336,6 +377,262 @@
     ['meet', 'ただいま{席|せき}を{外|はず}しております。', '', '지금 자리를 비웠습니다.'],
     ['meet', 'お{電話|でんわ}が{遠|とお}いようです。', '', '전화가 잘 안 들리는 것 같습니다.']
   ];
+
+  /* ---------- 한자 사전 ----------
+     한자|한국 훈음|음독(、로 구분)|훈독(、로 구분, '.' 뒤는 오쿠리가나)|추가 예시(; 로 구분, {한자|읽기}:뜻)
+     읽기는 상용한자표의 주된 읽기만 적는다. 예시는 단어장에 있는 말과 겹치지 않게 골랐다. */
+  var KANJI_SRC = [
+    '抽|뽑을 추|チュウ||{抽選|ちゅうせん}:추첨',
+    '出|날 출|シュツ、スイ|で.る、だ.す|{出力|しゅつりょく}:출력;{提出|ていしゅつ}:제출',
+    '条|가지 조|ジョウ||{条項|じょうこう}:조항',
+    '件|물건 건|ケン||{用件|ようけん}:용건',
+    '結|맺을 결|ケツ|むす.ぶ、ゆ.う|{結果|けっか}:결과',
+    '合|합할 합|ゴウ、ガッ|あ.う、あ.わせる|{合格|ごうかく}:합격;{間|ま}に{合|あ}う:시간에 맞추다',
+    '内|안 내|ナイ、ダイ|うち|{内容|ないよう}:내용',
+    '部|떼 부|ブ||{部長|ぶちょう}:부장',
+    '外|바깥 외|ガイ、ゲ|そと、ほか、はず.す|{外出|がいしゅつ}:외출',
+    '数|셈 수|スウ、ス|かず、かぞ.える|{数字|すうじ}:숫자',
+    '重|무거울 중|ジュウ、チョウ|おも.い、かさ.なる|{重要|じゅうよう}:중요',
+    '複|겹칠 복|フク||{複数|ふくすう}:복수 (여러 개)',
+    '登|오를 등|トウ、ト|のぼ.る|{登山|とざん}:등산',
+    '録|기록할 록|ロク||{記録|きろく}:기록',
+    '更|다시 갱 · 고칠 경|コウ|さら、ふ.ける|{変更|へんこう}:변경',
+    '新|새 신|シン|あたら.しい、あら.た|{新規|しんき}:신규',
+    '削|깎을 삭|サク|けず.る|{削減|さくげん}:삭감',
+    '除|덜 제|ジョ、ジ|のぞ.く|{掃除|そうじ}:청소',
+    '検|검사할 검|ケン||{点検|てんけん}:점검',
+    '索|찾을 색|サク||{探索|たんさく}:탐색',
+    '取|가질 취|シュ|と.る|{取引|とりひき}:거래',
+    '得|얻을 득|トク|え.る、う.る|{納得|なっとく}:납득',
+    '集|모을 집|シュウ|あつ.まる、あつ.める|{集合|しゅうごう}:집합',
+    '計|셀 계|ケイ|はか.る|{計画|けいかく}:계획',
+    '平|평평할 평|ヘイ、ビョウ|たい.ら、ひら|{平日|へいじつ}:평일',
+    '均|고를 균|キン||{均等|きんとう}:균등',
+    '昇|오를 승|ショウ|のぼ.る|{上昇|じょうしょう}:상승',
+    '順|순할 순|ジュン||{順番|じゅんばん}:순번, 차례',
+    '降|내릴 강 · 항복할 항|コウ|お.りる、ふ.る|{以降|いこう}:이후',
+    '並|나란히 병|ヘイ|なら.ぶ、なら.べる、なみ|{並列|へいれつ}:병렬',
+    '替|바꿀 체|タイ|か.える、か.わる|{両替|りょうがえ}:환전',
+    '項|항목 항|コウ||{事項|じこう}:사항',
+    '目|눈 목|モク、ボク|め、ま|{目的|もくてき}:목적',
+    '列|벌릴 렬|レツ||{行列|ぎょうれつ}:행렬, 줄',
+    '行|다닐 행 · 항렬 항|コウ、ギョウ|い.く、ゆ.く、おこな.う|{銀行|ぎんこう}:은행',
+    '主|주인 주|シュ、ス|ぬし、おも|{主要|しゅよう}:주요',
+    '引|끌 인|イン|ひ.く|{引用|いんよう}:인용',
+    '一|한 일|イチ、イツ|ひと、ひと.つ|{一覧|いちらん}:일람, 목록',
+    '意|뜻 의|イ||{意味|いみ}:의미',
+    '空|빌 공|クウ|そら、あ.く、から|{空港|くうこう}:공항',
+    '白|흰 백|ハク、ビャク|しろ、しろ.い|{白紙|はくし}:백지',
+    '文|글월 문|ブン、モン|ふみ|{文書|ぶんしょ}:문서',
+    '字|글자 자|ジ|あざ|{漢字|かんじ}:한자',
+    '桁|차꼬 항|||{二桁|ふたけた}:두 자리 수',
+    '型|모형 형|ケイ|かた|{大型|おおがた}:대형',
+    '日|날 일|ニチ、ジツ|ひ、か|{毎日|まいにち}:매일',
+    '付|줄 부|フ|つ.ける、つ.く|{受付|うけつけ}:접수',
+    '値|값 치|チ|ね、あたい|{値段|ねだん}:가격',
+    '致|이를 치|チ|いた.す|{致命的|ちめいてき}:치명적;{致|いた}します:하겠습니다 (메일에서는 보통 いたします로 씀)',
+    '不|아닐 불 · 아닐 부|フ、ブ||{不要|ふよう}:불필요',
+    '差|다를 차|サ|さ.す|{差異|さい}:차이',
+    '分|나눌 분|ブン、フン、ブ|わ.ける、わ.かる|{分析|ぶんせき}:분석;{分|わ}かる:알다',
+    '対|대할 대|タイ、ツイ||{反対|はんたい}:반대',
+    '象|코끼리 상|ショウ、ゾウ||{印象|いんしょう}:인상',
+    '参|참여할 참|サン|まい.る|{参加|さんか}:참가',
+    '照|비칠 조|ショウ|て.る、て.らす|{照会|しょうかい}:조회',
+    '権|권세 권|ケン、ゴン||{権利|けんり}:권리',
+    '限|한할 한|ゲン|かぎ.る|{制限|せいげん}:제한',
+    '接|이을 접|セツ|つ.ぐ|{面接|めんせつ}:면접',
+    '続|이을 속|ゾク|つづ.く、つづ.ける|{継続|けいぞく}:계속;{続|つづ}く:계속되다',
+    '先|먼저 선|セン|さき|{先週|せんしゅう}:지난주',
+    '実|열매 실|ジツ|み、みの.る|{実際|じっさい}:실제',
+    '確|굳을 확|カク|たし.か、たし.かめる|{確|たし}かめる:확인하다',
+    '定|정할 정|テイ、ジョウ|さだ.める|{設定|せってい}:설정',
+    '消|사라질 소|ショウ|き.える、け.す|{消|け}す:지우다, 끄다',
+    '退|물러날 퇴|タイ|しりぞ.く|{退社|たいしゃ}:퇴근, 퇴사',
+    '避|피할 피|ヒ|さ.ける|{回避|かいひ}:회피',
+    '移|옮길 이|イ|うつ.る、うつ.す|{移動|いどう}:이동',
+    '連|잇닿을 련|レン|つら.なる、つ.れる|{連続|れんぞく}:연속',
+    '携|이끌 휴|ケイ|たずさ.える|{携帯|けいたい}:휴대(폰)',
+    '変|변할 변|ヘン|か.わる、か.える|{大変|たいへん}:큰일, 힘듦',
+    '換|바꿀 환|カン|か.える|{交換|こうかん}:교환',
+    '手|손 수|シュ|て|{手配|てはい}:준비, 수배',
+    '書|글 서|ショ|か.く|{書類|しょるい}:서류',
+    '仕|섬길 사|シ、ジ|つか.える|{仕事|しごと}:일',
+    '様|모양 양|ヨウ|さま|{様子|ようす}:모습, 상황',
+    '要|요긴할 요|ヨウ|い.る、かなめ|{必要|ひつよう}:필요',
+    '義|옳을 의|ギ||{意義|いぎ}:의의',
+    '基|터 기|キ|もと|{基準|きじゅん}:기준',
+    '本|근본 본|ホン|もと|{本社|ほんしゃ}:본사',
+    '設|베풀 설|セツ|もう.ける|{設置|せっち}:설치',
+    '詳|자세할 상|ショウ|くわ.しい|{詳|くわ}しい:자세하다',
+    '細|가늘 세|サイ|ほそ.い、こま.かい|{細|こま}かい:세세하다',
+    '単|홑 단|タン||{単位|たんい}:단위',
+    '体|몸 체|タイ、テイ|からだ|{全体|ぜんたい}:전체',
+    '総|다 총|ソウ||{総数|そうすう}:총수',
+    '試|시험할 시|シ|こころ.みる、ため.す|{試|ため}す:시험해 보다',
+    '験|시험 험|ケン、ゲン||{経験|けいけん}:경험',
+    '証|증거 증|ショウ||{証明|しょうめい}:증명',
+    '認|알 인|ニン|みと.める|{認|みと}める:인정하다',
+    '動|움직일 동|ドウ|うご.く、うご.かす|{自動|じどう}:자동',
+    '作|지을 작|サク、サ|つく.る|{作|つく}る:만들다',
+    '番|차례 번|バン||{番号|ばんごう}:번호',
+    '環|고리 환|カン||{循環|じゅんかん}:순환',
+    '境|지경 경|キョウ、ケイ|さかい|{国境|こっきょう}:국경',
+    '開|열 개|カイ|ひら.く、あ.ける|{開始|かいし}:시작',
+    '発|필 발|ハツ、ホツ||{発生|はっせい}:발생',
+    '反|돌이킬 반|ハン、ホン、タン|そ.る|{反応|はんのう}:반응',
+    '映|비칠 영|エイ|うつ.る、は.える|{映画|えいが}:영화',
+    '適|맞을 적|テキ||{適切|てきせつ}:적절',
+    '用|쓸 용|ヨウ|もち.いる|{利用|りよう}:이용',
+    '修|닦을 수|シュウ、シュ|おさ.める|{研修|けんしゅう}:연수',
+    '正|바를 정|セイ、ショウ|ただ.しい、まさ|{正|ただ}しい:올바르다',
+    '改|고칠 개|カイ|あらた.める|{改善|かいぜん}:개선',
+    '具|갖출 구|グ||{具体的|ぐたいてき}:구체적',
+    '障|막을 장|ショウ|さわ.る|{故障|こしょう}:고장',
+    '害|해할 해|ガイ||{被害|ひがい}:피해',
+    '原|근원 원|ゲン|はら|{原本|げんぽん}:원본',
+    '因|인할 인|イン|よ.る|{要因|よういん}:요인',
+    '影|그림자 영|エイ|かげ|{影|かげ}:그림자',
+    '響|울릴 향|キョウ|ひび.く|{響|ひび}く:울리다',
+    '範|법 범|ハン||{模範|もはん}:모범',
+    '囲|에워쌀 위|イ|かこ.む|{周囲|しゅうい}:주위',
+    '応|응할 응|オウ|こた.える|{応答|おうとう}:응답',
+    '策|꾀 책|サク||{政策|せいさく}:정책',
+    '再|두 재|サイ、サ|ふたた.び|{再起動|さいきどう}:재기동, 재부팅',
+    '防|막을 방|ボウ|ふせ.ぐ|{防|ふせ}ぐ:막다',
+    '止|그칠 지|シ|と.まる、と.める|{中止|ちゅうし}:중지',
+    '跡|발자취 적|セキ|あと|{追跡|ついせき}:추적',
+    '承|이을 승|ショウ|うけたまわ.る|{承|うけたまわ}る:(삼가) 받다, 듣다',
+    '依|의지할 의|イ、エ||{依存|いぞん}:의존',
+    '頼|의뢰할 뢰|ライ|たの.む、たよ.る|{頼|たの}む:부탁하다',
+    '戻|어그러질 려|レイ|もど.す、もど.る|{戻|もど}る:돌아가다',
+    '継|이을 계|ケイ|つ.ぐ|{中継|ちゅうけい}:중계',
+    '納|들일 납|ノウ、ナッ、ナ、トウ|おさ.める|{収納|しゅうのう}:수납',
+    '品|물건 품|ヒン|しな|{商品|しょうひん}:상품',
+    '成|이룰 성|セイ、ジョウ|な.る|{完成|かんせい}:완성',
+    '果|실과 과|カ|は.たす、は.てる|{効果|こうか}:효과',
+    '物|물건 물|ブツ、モツ|もの|{荷物|にもつ}:짐',
+    '工|장인 공|コウ、ク||{工事|こうじ}:공사',
+    '見|볼 견|ケン|み.る、み.える|{意見|いけん}:의견',
+    '積|쌓을 적|セキ|つ.む、つ.もる|{面積|めんせき}:면적',
+    '進|나아갈 진|シン|すす.む、すす.める|{進行|しんこう}:진행',
+    '捗|척 (진척의 척)|チョク|はかど.る|{捗|はかど}る:일이 잘 진척되다',
+    '期|기약할 기|キ、ゴ||{期間|きかん}:기간',
+    '予|미리 예|ヨ||{予約|よやく}:예약',
+    '績|길쌈할 적|セキ||{成績|せいせき}:성적',
+    '課|공부할 과 · 매길 과|カ||{課長|かちょう}:과장',
+    '題|제목 제|ダイ||{問題|もんだい}:문제',
+    '懸|달 현|ケン、ケ|か.ける、か.かる|{一生懸命|いっしょうけんめい}:열심히',
+    '念|생각 념|ネン||{記念|きねん}:기념',
+    '点|점 점|テン||{問題点|もんだいてん}:문제점',
+    '前|앞 전|ゼン|まえ|{午前|ごぜん}:오전',
+    '提|끌 제|テイ|さ.げる|{提案|ていあん}:제안',
+    '運|옮길 운|ウン|はこ.ぶ|{運転|うんてん}:운전',
+    '保|지킬 보|ホ|たも.つ|{保存|ほぞん}:저장',
+    '守|지킬 수|シュ、ス|まも.る、も.り|{守|まも}る:지키다',
+    '稼|심을 가|カ|かせ.ぐ|{稼|かせ}ぐ:돈을 벌다',
+    '働|일할 동|ドウ|はたら.く|{働|はたら}く:일하다;{労働|ろうどう}:노동',
+    '時|때 시|ジ|とき|{時期|じき}:시기',
+    '報|갚을 보 · 알릴 보|ホウ|むく.いる|{情報|じょうほう}:정보',
+    '告|고할 고|コク|つ.げる|{広告|こうこく}:광고',
+    '絡|이을 락|ラク|から.む|{絡|から}む:얽히다',
+    '相|서로 상|ソウ、ショウ|あい|{相手|あいて}:상대',
+    '談|말씀 담|ダン||{面談|めんだん}:면담',
+    '名|이름 명|メイ、ミョウ|な|{名前|なまえ}:이름',
+    '宛|완연할 완||あ.てる|{宛名|あてな}:받는 사람 이름',
+    '添|더할 첨|テン|そ.える、そ.う|{添|そ}える:곁들이다',
+    '返|돌이킬 반|ヘン|かえ.す、かえ.る|{返却|へんきゃく}:반납',
+    '信|믿을 신|シン||{信頼|しんらい}:신뢰',
+    '転|구를 전|テン|ころ.がる、ころ.ぶ|{転職|てんしょく}:이직',
+    '送|보낼 송|ソウ|おく.る|{送信|そうしん}:송신',
+    '至|이를 지|シ|いた.る|{至|いた}る:이르다',
+    '急|급할 급|キュウ|いそ.ぐ|{急|いそ}ぐ:서두르다',
+    '疲|피곤할 피|ヒ|つか.れる|{疲労|ひろう}:피로',
+    '現|나타날 현|ゲン|あらわ.れる、あらわ.す|{現在|げんざい}:현재',
+    '状|형상 상 · 문서 장|ジョウ||{状況|じょうきょう}:상황',
+    '完|완전할 완|カン||{完全|かんぜん}:완전',
+    '了|마칠 료|リョウ||{終了|しゅうりょう}:종료',
+    '理|다스릴 리|リ||{理由|りゆう}:이유',
+    '解|풀 해|カイ、ゲ|と.く|{解決|かいけつ}:해결',
+    '少|적을 소|ショウ|すく.ない、すこ.し|{少|すく}ない:적다',
+    '今|이제 금|コン、キン|いま|{今回|こんかい}:이번',
+    '間|사이 간|カン、ケン|あいだ、ま|{人間|にんげん}:인간',
+    '当|마땅 당|トウ|あ.たる、あ.てる|{担当|たんとう}:담당',
+    '初|처음 초|ショ|はじ.め、はじ.めて、はつ|{最初|さいしょ}:최초, 처음',
+    '遅|더딜 지|チ|おく.れる、おそ.い|{遅|おそ}い:늦다',
+    '込|담을 입 (일본에서 만든 한자)||こ.む、こ.める|{申|もう}し{込|こ}み:신청',
+    '申|납 신 · 펼 신|シン|もう.す|{申請|しんせい}:신청',
+    '訳|번역할 역|ヤク|わけ|{翻訳|ほんやく}:번역',
+    '知|알 지|チ|し.る|{知識|ちしき}:지식',
+    '恐|두려울 공|キョウ|おそ.れる、おそ.ろしい|{恐縮|きょうしゅく}:황송함',
+    '入|들 입|ニュウ|い.る、い.れる、はい.る|{入力|にゅうりょく}:입력',
+    '願|원할 원|ガン|ねが.う|{願|ねが}う:바라다',
+    '次|버금 차|ジ、シ|つ.ぐ、つぎ|{次回|じかい}:다음 번',
+    '第|차례 제|ダイ||{第一|だいいち}:제일, 첫째',
+    '教|가르칠 교|キョウ|おし.える、おそ.わる|{教|おし}える:가르치다',
+    '示|보일 시|ジ、シ|しめ.す|{指示|しじ}:지시',
+    '幸|다행 행|コウ|さいわ.い、しあわ.せ、さち|{幸|しあわ}せ:행복',
+    '業|업 업|ギョウ、ゴウ|わざ|{業務|ぎょうむ}:업무',
+    '悪|악할 악|アク、オ|わる.い|{最悪|さいあく}:최악',
+    '早|이를 조|ソウ、サッ|はや.い、はや.める|{早速|さっそく}:곧바로',
+    '会|모일 회|カイ、エ|あ.う|{会社|かいしゃ}:회사',
+    '議|의논할 의|ギ||{議論|ぎろん}:논의',
+    '打|칠 타|ダ|う.つ|{打|う}つ:치다, 입력하다',
+    '例|법식 례|レイ|たと.える|{例|たと}えば:예를 들면',
+    '事|일 사|ジ、ズ|こと|{事前|じぜん}:사전, 미리',
+    '資|재물 자|シ||{資格|しかく}:자격',
+    '料|헤아릴 료|リョウ||{料金|りょうきん}:요금',
+    '共|한가지 공|キョウ|とも|{共通|きょうつう}:공통',
+    '有|있을 유|ユウ、ウ|あ.る|{有効|ゆうこう}:유효',
+    '画|그림 화 · 그을 획|ガ、カク||{画像|がぞう}:이미지',
+    '面|낯 면|メン|おも、おもて、つら|{場面|ばめん}:장면',
+    '識|알 식|シキ||{常識|じょうしき}:상식',
+    '討|칠 토|トウ|う.つ|{討論|とうろん}:토론',
+    '回|돌아올 회|カイ、エ|まわ.る、まわ.す|{回数|かいすう}:횟수',
+    '答|대답 답|トウ|こた.える、こた.え|{答|こた}え:대답',
+    '在|있을 재|ザイ|あ.る|{在庫|ざいこ}:재고',
+    '質|바탕 질|シツ、シチ、チ||{品質|ひんしつ}:품질',
+    '問|물을 문|モン|と.う、とい、とん|{問|と}い{合|あ}わせ:문의',
+    '聞|들을 문|ブン、モン|き.く、き.こえる|{新聞|しんぶん}:신문',
+    '度|법도 도|ド、ト、タク|たび|{今度|こんど}:이번, 다음',
+    '話|말씀 화|ワ|はな.す、はなし|{会話|かいわ}:대화',
+    '持|가질 지|ジ|も.つ|{維持|いじ}:유지',
+    '帰|돌아갈 귀|キ|かえ.る、かえ.す|{帰宅|きたく}:귀가',
+    '後|뒤 후|ゴ、コウ|のち、うし.ろ、あと|{午後|ごご}:오후',
+    '音|소리 음|オン、イン|おと、ね|{音楽|おんがく}:음악',
+    '声|소리 성|セイ、ショウ|こえ|{声|こえ}:목소리',
+    '途|길 도|ト||{途中|とちゅう}:도중',
+    '切|끊을 절|セツ、サイ|き.る、き.れる|{大切|たいせつ}:소중함;{締|し}め{切|き}り:마감',
+    '私|사사 사|シ|わたくし、わたし|{私用|しよう}:사적인 용무',
+    '以|써 이|イ||{以下|いか}:이하',
+    '上|윗 상|ジョウ、ショウ|うえ、あ.げる、のぼ.る|{上司|じょうし}:상사',
+    '折|꺾을 절|セツ|お.る、お.れる、おり|{折|お}る:접다, 꺾다',
+    '電|번개 전|デン||{電気|でんき}:전기',
+    '代|대신할 대|ダイ、タイ|か.わる、か.える、よ|{代|か}わり:대신',
+    '席|자리 석|セキ||{出席|しゅっせき}:출석',
+    '遠|멀 원|エン、オン|とお.い|{遠|とお}い:멀다'
+  ];
+  function splitTop(s, sep) { // {한자|읽기} 안의 구분 기호는 무시하고 나눈다
+    var out = [], cur = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      if (ch === sep && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  var KANJI = {};
+  KANJI_SRC.forEach(function (line) {
+    var f = splitTop(line, '|');
+    KANJI[f[0]] = {
+      h: f[1],
+      on: f[2] ? f[2].split('、') : [],
+      kun: f[3] ? f[3].split('、') : [],
+      ex: f[4] ? splitTop(f[4], ';').map(function (x) { var p = splitTop(x, ':'); return { w: p[0], m: p.slice(1).join(':') }; }) : []
+    };
+  });
+  var KANJI_RE = /[一-鿿㐀-䶿]/;
 
   /* ---------- 도우미 ---------- */
   var RUBY_RE = /\{([^|{}]+)\|([^{}]*)\}/g;
@@ -547,7 +844,9 @@
     var hidden = ui.practice && !ui.revealed[e.id];
     var h = '<article class="card' + (learned ? ' learned' : '') + '">';
     h += '<div class="card-top"><span class="cat' + (e.mine ? ' mine' : '') + '">' + esc(catLabel(e.c)) + '</span></div>';
-    h += '<p class="ja' + (e.phrase ? ' phrase' : '') + (hidden ? ' hide-furi' : '') + '" lang="ja">' + e.html + '</p>';
+    var hasKanji = KANJI_RE.test(e.plain);
+    h += '<p class="ja' + (e.phrase ? ' phrase' : '') + (hidden ? ' hide-furi' : '') + '" lang="ja">' +
+      (hasKanji ? '<button type="button" class="ja-btn" data-act="kanji" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 한자 풀이 보기">' + e.html + '</button>' : e.html) + '</p>';
     if (e.mine && !/<rt>/.test(e.html) && e.yomi && e.yomi !== e.plain && !hidden) h += '<p class="yomi-line" lang="ja">' + esc(e.yomi) + '</p>';
     if (hidden) {
       h += '<button type="button" class="reveal" data-act="reveal" data-id="' + esc(e.id) + '">눌러서 읽기·뜻 보기</button>';
@@ -561,11 +860,13 @@
     h += '<div class="card-foot">' +
       '<button type="button" class="learn-btn" data-act="learn" data-id="' + esc(e.id) + '" aria-pressed="' + learned + '">' +
         svg(learned ? P.check : P.circle, 18) + (learned ? '외웠어요' : '외웠으면 체크') + '</button>';
+    h += '<div class="icon-btns">';
+    if (hasKanji) h += '<button type="button" class="kanji-chip" data-act="kanji" data-id="' + esc(e.id) + '"><span lang="ja">漢</span> 한자 풀이</button>';
     if (e.mine) {
-      h += '<div class="icon-btns">' +
-        '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 수정">' + svg(P.pencil, 16) + '</button>' +
-        '<button type="button" class="icon-btn" data-act="delete" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 삭제">' + svg(P.trash, 16) + '</button></div>';
+      h += '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 수정">' + svg(P.pencil, 16) + '</button>' +
+        '<button type="button" class="icon-btn" data-act="delete" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 삭제">' + svg(P.trash, 16) + '</button>';
     }
+    h += '</div>';
     h += '</div></article>';
     return h;
   }
@@ -585,16 +886,91 @@
 
   function render() { renderControls(); renderList(); renderModal(); renderSync(); }
 
-  /* ---------- 단어 추가 · 수정 · 삭제 창 ---------- */
+  /* ---------- 한자 풀이 ---------- */
+  function findEntry(id) { var all = allEntries(); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+  function hunHtml(h) { // '다시 갱 · 고칠 경' → 소리 부분을 굵게
+    var m = h.match(/^(.*?)(\s*\(.*\))?$/);
+    var main = m[1], paren = m[2] || '';
+    return main.split(' · ').map(function (part) {
+      var i = part.lastIndexOf(' ');
+      return i < 0 ? '<b>' + esc(part) + '</b>' : esc(part.slice(0, i)) + ' <b>' + esc(part.slice(i + 1)) + '</b>';
+    }).join('<span class="sep">·</span>') + (paren ? ' <span class="p">' + esc(paren.trim()) + '</span>' : '');
+  }
+  function kunHtml(k) {
+    var i = k.indexOf('.');
+    return i < 0 ? esc(k) : esc(k.slice(0, i)) + '<span class="okuri">' + esc(k.slice(i + 1)) + '</span>';
+  }
+  function kanjiBox(ch, cur) {
+    var h = '<section class="kbox" aria-label="' + esc(ch) + ' 풀이">';
+    if (ch === '々') {
+      return h + '<div class="kmain"><span class="kbig" lang="ja">々</span><div class="kinfo">' +
+        '<p class="hun"><b>반복 기호</b></p><p class="knote">앞 글자를 한 번 더 쓴다는 표시예요. 읽을 때는 앞 글자를 반복해요 (少々 = 少少 → しょうしょう). 한자가 아니라 따로 외울 필요는 없어요.</p>' +
+        '</div></div></section>';
+    }
+    var k = KANJI[ch];
+    h += '<div class="kmain"><span class="kbig" lang="ja">' + esc(ch) + '</span><div class="kinfo">';
+    if (k) {
+      h += '<p class="hun">' + hunHtml(k.h) + '</p><dl class="reads">' +
+        '<div><dt>음독</dt><dd lang="ja">' + (k.on.length ? k.on.map(esc).join('<span class="sep">、</span>') : '<span class="okuri">없음</span>') + '</dd></div>' +
+        '<div><dt>훈독</dt><dd lang="ja">' + (k.kun.length ? k.kun.map(kunHtml).join('<span class="sep">、</span>') : '<span class="okuri">없음</span>') + '</dd></div></dl>';
+    } else {
+      h += '<p class="knote">이 한자의 풀이는 아직 없어요.</p>';
+    }
+    h += '</div></div>';
+
+    // 이 한자가 쓰인 말: 단어장에 있는 말 + 사전의 예시
+    var seen = {}; seen[cur.plain] = true;
+    var inList = allEntries().filter(function (e) { return e.id !== cur.id && e.plain.indexOf(ch) >= 0; })
+      .sort(function (a, b) { return (a.phrase - b.phrase) || (a.plain.length - b.plain.length); }).slice(0, 8);
+    var items = '';
+    inList.forEach(function (e) {
+      seen[e.plain] = true;
+      items += '<li><button type="button" class="ex-item" data-act="goto" data-id="' + esc(e.id) + '">' +
+        '<span class="ex-ja" lang="ja">' + e.html + '</span><span class="ex-m">' + esc(e.m) + '</span><span class="ex-tag">단어장 ›</span></button></li>';
+    });
+    (k ? k.ex : []).forEach(function (x) {
+      var plain = plainOf(x.w);
+      if (seen[plain]) return;
+      seen[plain] = true;
+      items += '<li><div class="ex-item"><span class="ex-ja" lang="ja">' + rubyHtml(x.w) + '</span><span class="ex-m">' + esc(x.m) + '</span></div></li>';
+    });
+    if (items) h += '<p class="ex-h">이 한자가 쓰인 말</p><ul class="ex-list">' + items + '</ul>';
+    return h + '</section>';
+  }
+  function kanjiDialog(m) {
+    var e = findEntry(m.id);
+    if (!e) return '<div class="dialog"><p>단어를 찾을 수 없어요.</p><div class="dialog-btns"><button type="button" class="btn-line" data-act="close">닫기</button></div></div>';
+    var chars = [];
+    Array.prototype.forEach.call(e.plain, function (ch) { if ((KANJI_RE.test(ch) || ch === '々') && chars.indexOf(ch) < 0) chars.push(ch); });
+    var h = '<div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="dlg-h">' +
+      '<div class="dlg-head"><h2 id="dlg-h" class="ja' + (e.phrase ? ' phrase' : '') + '" lang="ja">' + e.html + '</h2>' +
+      '<div class="dlg-nav">' +
+        (m.stack && m.stack.length ? '<button type="button" class="icon-btn" data-act="kback" aria-label="이전 단어로">' + svg(P.back) + '</button>' : '') +
+        '<button type="button" class="icon-btn" data-act="close" aria-label="닫기">' + svg('<path d="M6 6l12 12"/><path d="M18 6 6 18"/>') + '</button>' +
+      '</div></div>' +
+      '<div class="dlg-sum">' + (e.k ? '<span class="hanja">한자음 <b>' + esc(e.k) + '</b></span>' : '') +
+        '<p class="mean">' + esc(e.m) + '</p></div>';
+    chars.forEach(function (ch) { h += kanjiBox(ch, e); });
+    return h + '</div>';
+  }
+
+  /* ---------- 창 (한자 풀이 · 단어 추가 · 수정 · 삭제) ---------- */
   var modalEl = null;
   function closeModal() { ui.modal = null; renderModal(); }
   function renderModal() {
     if (modalEl) { modalEl.remove(); modalEl = null; }
     if (!ui.modal) return;
     var m = ui.modal;
-    var w = m.id ? data.words.filter(function (x) { return x.id === m.id; })[0] : null;
     modalEl = document.createElement('div');
     modalEl.className = 'overlay';
+    if (m.kind === 'kanji') {
+      modalEl.innerHTML = kanjiDialog(m);
+      document.body.appendChild(modalEl);
+      var c = modalEl.querySelector('[data-act="close"]');
+      if (c) c.focus();
+      return;
+    }
+    var w = m.id ? data.words.filter(function (x) { return x.id === m.id; })[0] : null;
     if (m.kind === 'delete') {
       modalEl.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h">' +
         '<h2 id="dlg-h">단어를 지울까요?</h2>' +
@@ -662,6 +1038,13 @@
     else if (act === 'learn') {
       data.learned[id] = { on: !isLearned(id), at: nowIso() };
       changed(); renderControls(); renderList();
+    }
+    else if (act === 'kanji') { ui.modal = { kind: 'kanji', id: id, stack: [] }; renderModal(); }
+    else if (act === 'goto' && ui.modal && ui.modal.kind === 'kanji') {
+      ui.modal.stack.push(ui.modal.id); ui.modal.id = id; renderModal();
+    }
+    else if (act === 'kback' && ui.modal && ui.modal.stack && ui.modal.stack.length) {
+      ui.modal.id = ui.modal.stack.pop(); renderModal();
     }
     else if (act === 'add') { ui.modal = { kind: 'edit', id: null }; renderModal(); }
     else if (act === 'edit') { ui.modal = { kind: 'edit', id: id }; renderModal(); }
