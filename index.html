@@ -98,6 +98,8 @@
   .motto-text { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 22px; font-weight: 700; line-height: 1.4; }
   .motto-edit { grid-column: 1 / -1; background: #FFFFFF; border-radius: 16px; padding: 10px; }
   .motto .empty { grid-column: 1 / -1; }
+  .guide-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .ja-ico { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
   .guide-link { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 14px 20px 14px 22px; background: #FFFFFF; border: 1px solid transparent; border-radius: 16px; box-shadow: 0 1px 2px rgba(28,25,23,0.06); color: var(--ink); text-decoration: none; }
   .guide-link:hover { border-color: var(--accent); }
   .guide-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; background: var(--soft); color: var(--accent); }
@@ -197,6 +199,7 @@
     .motto-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .motto-card { padding: 8px 4px 8px 18px; border-radius: 14px; }
     .motto-text { font-size: 19px; }
+    .guide-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .guide-link { gap: 12px; min-height: 64px; padding: 10px 14px 10px 14px; border-radius: 14px; }
     .guide-ico { width: 40px; height: 40px; }
     .guide-text .t { font-size: 17px; }
@@ -257,7 +260,8 @@
     cloud: '<path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.4 10 4.5 4.5 0 0 1 17.5 19z"/>',
     leaf: '<path d="M5 20c0-9 5.5-15 15-15 0 9.5-6 15-15 15z"/><path d="M5 20 13 12"/>',
     clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="m8.5 12 1.5 1.5 3.5-3.5"/><path d="M8.5 17h7"/>',
-    external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
+    external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>'
   };
   function svg(paths, size, sw) {
     size = size || 18; sw = sw || 2;
@@ -652,11 +656,18 @@
         (!mottos.length && !addingMotto ? '<p class="empty">아직 없어요. 오른쪽 위 \'추가\'를 눌러 적어 보세요.</p>' : '') +
       '</div>' +
       (mode === 'work'
-        ? '<a class="guide-link" href="' + esc(WORK_GUIDE_URL) + '" target="_blank" rel="noopener noreferrer" aria-label="업무 체크리스트 문서 열기 (새 탭)">' +
-            '<span class="guide-ico">' + svg(P.clipboard, 22) + '</span>' +
-            '<span class="guide-text"><span class="t">업무 체크리스트</span>' +
-            '<span class="s">작업 시작 전 · 호렌소 · 완료 보고 · 일본어 표현</span></span>' +
-            '<span class="guide-go">' + svg(P.external, 20) + '</span></a>'
+        ? '<div class="guide-row">' +
+            '<a class="guide-link" href="' + esc(WORK_GUIDE_URL) + '" target="_blank" rel="noopener noreferrer" aria-label="업무 체크리스트 문서 열기 (새 탭)">' +
+              '<span class="guide-ico">' + svg(P.clipboard, 22) + '</span>' +
+              '<span class="guide-text"><span class="t">업무 체크리스트</span>' +
+              '<span class="s">작업 시작 전 · 호렌소 · 완료 보고</span></span>' +
+              '<span class="guide-go">' + svg(P.external, 20) + '</span></a>' +
+            '<a class="guide-link" href="nihongo/" aria-label="일본어 단어장 열기">' +
+              '<span class="guide-ico ja-ico" lang="ja">あ</span>' +
+              '<span class="guide-text"><span class="t">일본어 단어장</span>' +
+              '<span class="s">업무 한자 · 후리가나 · 외우기 연습</span></span>' +
+              '<span class="guide-go">' + svg(P.chevron, 20) + '</span></a>' +
+          '</div>'
         : '') +
       '</section>';
 

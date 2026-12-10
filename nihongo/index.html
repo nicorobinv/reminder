@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAFAF9">
+<title>일본어 단어장</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231D4ED8'/%3E%3Ctext x='12' y='17' font-size='14' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E3%81%82%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #FAFAF9;
+    --ink: #1C1917;
+    --ink2: #44403C;
+    --muted: #57534E;
+    --subtle: #78716C;
+    --line: #E7E5E4;
+    --line2: #D6D3D1;
+    --chip: #EFEDEA;
+    --accent: #1D4ED8;
+    --soft: #EEF3FE;
+    --ok: #15803D;
+    --okSoft: #ECFDF3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    min-height: 100vh;
+  }
+  [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 32px 64px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* 상단 */
+  header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .titlebox { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .back { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ink2); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .back:hover { border-color: var(--line2); }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .sync { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #A8A29E; flex: 0 0 auto; }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: #B45309; }
+  .dot.bad { background: #B91C1C; }
+  .head-right { display: flex; align-items: center; gap: 12px; }
+  .btn-primary { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #FFFFFF; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .btn-primary:hover { filter: brightness(0.94); }
+
+  /* 도구 줄 */
+  .tools { display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+  .search { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 12px; background: #FAFAF9; font-size: 16px; }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; background: #FFFFFF; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 999px; background: #FFFFFF; color: var(--ink2); font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .chip-btn .n { color: var(--subtle); font-size: 13px; }
+  .chip-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 700; }
+  .chip-btn[aria-pressed="true"] .n { color: #DBE4FD; }
+  .row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .seg { display: flex; gap: 4px; padding: 4px; background: var(--chip); border-radius: 999px; }
+  .seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: #FFFFFF; color: var(--accent); box-shadow: 0 1px 3px rgba(28,25,23,0.18); }
+  .toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tog { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 12px; background: #FFFFFF; color: var(--ink2); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .tog .sw { position: relative; width: 32px; height: 18px; border-radius: 999px; background: var(--line2); flex: 0 0 auto; transition: background 0.15s; }
+  .tog .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; transition: left 0.15s; }
+  .tog[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .tog[aria-pressed="true"] .sw { background: var(--accent); }
+  .tog[aria-pressed="true"] .sw::after { left: 16px; }
+  .btn-line { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 12px; background: #FFFFFF; color: var(--ink2); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .btn-line:hover { background: #F5F5F4; }
+
+  .progress-line { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+  .bar { flex: 1 1 auto; height: 8px; background: #F0EFED; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.2s; }
+
+  /* 카드 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 12px; }
+  .card.learned { border-color: #BBE5C8; background: #FCFFFD; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+  .cat { padding: 2px 10px; border-radius: 999px; background: var(--soft); color: #1E40AF; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .cat.mine { background: #FDF1E8; color: #9A3412; }
+  .ja { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.9; word-break: normal; overflow-wrap: anywhere; }
+  .ja.phrase { font-size: 20px; line-height: 2.1; }
+  ruby { ruby-position: over; ruby-align: center; }
+  rt { font-size: 0.46em; font-weight: 500; color: var(--muted); letter-spacing: -0.02em; ruby-align: center; }
+  body.no-furi rt, .hide-furi rt { visibility: hidden; }
+  .yomi-line { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
+  .meta { display: flex; flex-direction: column; gap: 6px; }
+  .hanja { align-self: flex-start; padding: 2px 10px; border-radius: 8px; background: var(--chip); font-size: 14px; color: var(--ink2); }
+  .hanja b { color: var(--ink); }
+  .mean { margin: 0; font-size: 17px; line-height: 1.5; }
+  .note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .reveal { display: flex; align-items: center; justify-content: center; min-height: 64px; border: 1px dashed var(--line2); border-radius: 12px; background: #FAFAF9; color: var(--accent); font-size: 15px; font-weight: 700; }
+  .reveal:hover { background: var(--soft); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #F0EFED; padding-top: 8px; margin-top: auto; }
+  .learn-btn { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--subtle); font-size: 14px; font-weight: 700; }
+  .learn-btn:hover { background: #F5F5F4; }
+  .learn-btn[aria-pressed="true"] { color: var(--ok); background: var(--okSoft); }
+  .icon-btns { display: flex; gap: 2px; }
+  .icon-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--subtle); }
+  .icon-btn:hover { background: rgba(28,25,23,0.06); color: var(--ink); }
+  .empty { grid-column: 1 / -1; margin: 0; padding: 32px 16px; text-align: center; font-size: 15px; color: var(--muted); background: #FFFFFF; border: 1px dashed var(--line2); border-radius: 18px; }
+
+  /* 창 */
+  .overlay { position: fixed; inset: 0; background: rgba(28,25,23,0.4); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; overflow-y: auto; }
+  .dialog { width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow-y: auto; background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(28,25,23,0.18); }
+  .dialog h2 { margin: 0; font-size: 20px; }
+  .dialog p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+  .field small { font-weight: 400; color: var(--muted); }
+  .input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 12px; background: #FAFAF9; font-size: 16px; font-weight: 400; }
+  .input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; background: #FFFFFF; }
+  .form-msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FEF2F2; color: #991B1B; font-size: 14px; }
+  .dialog-btns { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn-danger { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-size: 15px; font-weight: 700; }
+  .dialog .btn-line { height: 44px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px); padding: 12px 20px; border-radius: 999px; background: #1C1917; color: #FFFFFF; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 16px 32px; gap: 16px; }
+    header.top { gap: 12px; }
+    h1 { font-size: 22px; }
+    .back .lbl { display: none; }
+    .back { width: 44px; padding: 0; }
+    .head-right { width: 100%; justify-content: space-between; }
+    .tools { padding: 14px; border-radius: 16px; gap: 12px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .row2 { flex-direction: column; align-items: stretch; }
+    .seg button { flex: 1 1 0; }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .card { padding: 14px 14px 10px; border-radius: 16px; }
+    .ja { font-size: 24px; }
+    .ja.phrase { font-size: 19px; }
+    .dialog { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 단어 ----------
+     {漢字|かな} = 후리가나. [분류, 일본어, 한국 한자음, 뜻, 메모]
+     한국 한자음은 음독(音読み) 단어에만 적는다. 뜻으로 바로 이어지지 않는 단어는 비워 둔다. */
+  var CATS = [
+    { key: 'sql', label: 'SQL·DB' },
+    { key: 'work', label: '업무 진행' },
+    { key: 'mail', label: '메일·호렌소' },
+    { key: 'meet', label: '회의·전화' },
+    { key: 'mine', label: '내 단어' }
+  ];
+  var BUILTIN = [
+    // SQL·DB
+    ['sql', '{抽出|ちゅうしゅつ}', '추출', '데이터를 뽑아냄 (SELECT로 꺼내기)'],
+    ['sql', '{条件|じょうけん}', '조건', '조건 (WHERE 등에 붙이는 것)'],
+    ['sql', '{抽出|ちゅうしゅつ}{条件|じょうけん}', '추출조건', '데이터를 뽑을 때의 조건'],
+    ['sql', '{結合|けつごう}', '결합', '테이블 결합 (JOIN)'],
+    ['sql', '{内部|ないぶ}{結合|けつごう}', '내부결합', 'INNER JOIN'],
+    ['sql', '{外部|がいぶ}{結合|けつごう}', '외부결합', 'OUTER JOIN (LEFT JOIN 등)'],
+    ['sql', '{件数|けんすう}', '건수', '데이터(행)의 개수'],
+    ['sql', '{件|けん}', '건', '~건 (100件 = 100건)'],
+    ['sql', '{重複|ちょうふく}', '중복', '중복', 'じゅうふく라고 읽는 사람도 있음'],
+    ['sql', '{登録|とうろく}', '등록', '데이터 등록 (INSERT)'],
+    ['sql', '{更新|こうしん}', '갱신', '데이터 수정 (UPDATE)'],
+    ['sql', '{削除|さくじょ}', '삭제', '데이터 삭제 (DELETE)'],
+    ['sql', '{検索|けんさく}', '검색', '검색'],
+    ['sql', '{取得|しゅとく}', '취득', '데이터를 가져옴 (조회해서 얻음)'],
+    ['sql', '{集計|しゅうけい}', '집계', '모아서 계산 (GROUP BY·SUM 등)'],
+    ['sql', '{合計|ごうけい}', '합계', '합계 (SUM)'],
+    ['sql', '{平均|へいきん}', '평균', '평균 (AVG)'],
+    ['sql', '{昇順|しょうじゅん}', '승순', '오름차순 (ASC)'],
+    ['sql', '{降順|こうじゅん}', '강순', '내림차순 (DESC)'],
+    ['sql', '{並|なら}び{替|か}え', '', '정렬 (ORDER BY)', 'ソート라고도 함'],
+    ['sql', '{項目|こうもく}', '항목', '항목, 컬럼'],
+    ['sql', '{列|れつ}', '열', '열 (컬럼)'],
+    ['sql', '{行|ぎょう}', '행', '행 (레코드)'],
+    ['sql', '{主|しゅ}キー', '주', '기본키 (PRIMARY KEY)'],
+    ['sql', '{外部|がいぶ}キー', '외부', '외래키 (FOREIGN KEY)'],
+    ['sql', '{索引|さくいん}', '색인', '인덱스', '보통은 インデックス라고 더 많이 씀'],
+    ['sql', '{一意|いちい}', '일의', '유일함, 유니크 (UNIQUE)'],
+    ['sql', '{空白|くうはく}', '공백', '공백 (스페이스)'],
+    ['sql', '{空文字|からもじ}', '', '빈 문자열 (\'\')'],
+    ['sql', '{桁数|けたすう}', '', '자릿수', '桁 = 자리'],
+    ['sql', 'データ{型|がた}', '', '데이터 타입 (VARCHAR2, NUMBER 등)'],
+    ['sql', '{日付|ひづけ}', '', '날짜'],
+    ['sql', '{文字列|もじれつ}', '문자열', '문자열'],
+    ['sql', '{数値|すうち}', '수치', '숫자 값'],
+    ['sql', '{一致|いっち}', '일치', '일치'],
+    ['sql', '{不一致|ふいっち}', '불일치', '불일치'],
+    ['sql', '{差分|さぶん}', '차분', '차이 (두 결과의 다른 부분, diff)'],
+    ['sql', '{対象|たいしょう}', '대상', '대상'],
+    ['sql', '{対象外|たいしょうがい}', '대상외', '대상이 아님'],
+    ['sql', '{除外|じょがい}', '제외', '제외'],
+    ['sql', '{参照|さんしょう}', '참조', '참조 (읽기만 함)'],
+    ['sql', '{権限|けんげん}', '권한', '권한'],
+    ['sql', '{接続|せつぞく}', '접속', '접속'],
+    ['sql', '{接続先|せつぞくさき}', '', '접속 대상 (어느 DB·서버에 붙는지)'],
+    ['sql', '{実行|じっこう}', '실행', '실행'],
+    ['sql', '{確定|かくてい}', '확정', '확정 (COMMIT)'],
+    ['sql', '{取|と}り{消|け}し', '', '취소 (ROLLBACK 등)'],
+    ['sql', '{退避|たいひ}', '퇴피', '바꾸기 전에 데이터를 따로 백업해 둠'],
+    ['sql', '{移行|いこう}', '이행', '마이그레이션 (데이터·시스템 옮기기)'],
+    ['sql', '{連携|れんけい}', '', '연계 (시스템 간 데이터 주고받기)'],
+    ['sql', '{変換|へんかん}', '변환', '변환'],
+
+    // 업무 진행
+    ['work', '{手順|てじゅん}', '수순', '절차, 순서'],
+    ['work', '{手順書|てじゅんしょ}', '수순서', '절차서'],
+    ['work', '{仕様|しよう}', '사양', '사양 (어떻게 동작해야 하는지 정한 것)'],
+    ['work', '{仕様書|しようしょ}', '사양서', '사양서'],
+    ['work', '{要件定義|ようけんていぎ}', '요건정의', '요구사항 정의'],
+    ['work', '{基本設計|きほんせっけい}', '기본설계', '기본 설계'],
+    ['work', '{詳細設計|しょうさいせっけい}', '상세설계', '상세 설계'],
+    ['work', '{設計書|せっけいしょ}', '설계서', '설계서'],
+    ['work', '{単体|たんたい}テスト', '단체', '단위 테스트 (UT)'],
+    ['work', '{結合|けつごう}テスト', '결합', '통합 테스트 (IT)'],
+    ['work', '{総合|そうごう}テスト', '종합', '종합(시스템) 테스트'],
+    ['work', '{試験|しけん}', '시험', '테스트', '문서에서는 テスト 대신 試験이라고 쓰기도 함'],
+    ['work', '{検証|けんしょう}', '검증', '검증'],
+    ['work', '{確認|かくにん}', '확인', '확인'],
+    ['work', '{動作確認|どうさかくにん}', '동작확인', '제대로 움직이는지 확인'],
+    ['work', '{本番|ほんばん}', '', '운영(실제 서비스)'],
+    ['work', '{本番|ほんばん}{環境|かんきょう}', '', '운영 환경'],
+    ['work', '{検証|けんしょう}{環境|かんきょう}', '검증환경', '테스트·스테이징 환경'],
+    ['work', '{開発|かいはつ}{環境|かんきょう}', '개발환경', '개발 환경'],
+    ['work', '{反映|はんえい}', '반영', '변경 내용을 환경에 반영'],
+    ['work', '{適用|てきよう}', '적용', '적용'],
+    ['work', '{修正|しゅうせい}', '수정', '수정'],
+    ['work', '{改修|かいしゅう}', '개수', '기존 시스템을 고치는 작업'],
+    ['work', '{不具合|ふぐあい}', '', '버그, 결함'],
+    ['work', '{障害|しょうがい}', '장해', '장애 (시스템 문제)'],
+    ['work', '{原因|げんいん}', '원인', '원인'],
+    ['work', '{影響範囲|えいきょうはんい}', '영향범위', '영향 범위'],
+    ['work', '{対応|たいおう}', '대응', '대응, 처리'],
+    ['work', '{対策|たいさく}', '대책', '대책'],
+    ['work', '{再発防止|さいはつぼうし}', '재발방지', '재발 방지'],
+    ['work', '{証跡|しょうせき}', '증적', '증빙 자료', 'エビデンス라고도 함'],
+    ['work', '{承認|しょうにん}', '승인', '승인'],
+    ['work', '{依頼|いらい}', '의뢰', '의뢰, 부탁'],
+    ['work', '{差|さ}し{戻|もど}し', '', '반려 (되돌려 보냄)'],
+    ['work', '{手戻|てもど}り', '', '재작업 (앞 단계로 돌아가 다시 함)'],
+    ['work', '{引継|ひきつ}ぎ', '', '인수인계'],
+    ['work', '{納品|のうひん}', '납품', '납품'],
+    ['work', '{成果物|せいかぶつ}', '성과물', '산출물'],
+    ['work', '{工数|こうすう}', '공수', '작업량 (사람 × 시간)'],
+    ['work', '{見積|みつ}もり', '', '견적'],
+    ['work', '{進捗|しんちょく}', '진척', '진행 상황'],
+    ['work', '{期限|きげん}', '기한', '기한'],
+    ['work', '{納期|のうき}', '납기', '납기'],
+    ['work', '{予定|よてい}', '예정', '예정'],
+    ['work', '{実績|じっせき}', '실적', '실적'],
+    ['work', '{課題|かだい}', '과제', '해결해야 할 문제, 이슈'],
+    ['work', '{懸念点|けねんてん}', '', '걱정되는 점, 우려 사항'],
+    ['work', '{前提|ぜんてい}', '전제', '전제'],
+    ['work', '{運用|うんよう}', '운용', '운영'],
+    ['work', '{保守|ほしゅ}', '보수', '유지보수'],
+    ['work', '{稼働|かどう}', '', '가동 (시스템이 돌아감)'],
+    ['work', '{定時|ていじ}', '정시', '정해진 퇴근 시간'],
+
+    // 메일·호렌소
+    ['mail', '{報告|ほうこく}', '보고', '보고 (지시한 사람에게 진척·결과를 알림)'],
+    ['mail', '{連絡|れんらく}', '연락', '연락 (관계자에게 사실을 공유)'],
+    ['mail', '{相談|そうだん}', '상담', '상담 (판단이 필요할 때 의견을 구함)'],
+    ['mail', '{件名|けんめい}', '건명', '메일 제목'],
+    ['mail', '{宛先|あてさき}', '', '수신자'],
+    ['mail', '{添付|てんぷ}', '첨부', '첨부'],
+    ['mail', '{返信|へんしん}', '반신', '답장'],
+    ['mail', '{転送|てんそう}', '전송', '전달 (포워드)'],
+    ['mail', '{至急|しきゅう}', '지급', '긴급, 급히'],
+    ['mail', 'お{疲|つか}れ{様|さま}です。', '', '수고하십니다', '사내 메일·인사의 첫마디'],
+    ['mail', '〇〇の{件|けん}でご{連絡|れんらく}いたしました。', '', '〇〇 건으로 연락드렸습니다.'],
+    ['mail', '{現状|げんじょう}をご{報告|ほうこく}いたします。', '', '현재 상황을 보고드립니다.'],
+    ['mail', '〇〇まで{完了|かんりょう}しました。', '', '〇〇까지 완료했습니다.'],
+    ['mail', '〇〇という{理解|りかい}で{合|あ}っていますか。', '', '〇〇라고 이해했는데 맞나요?'],
+    ['mail', '{念|ねん}のため{確認|かくにん}させてください。', '', '혹시 모르니 확인하겠습니다.'],
+    ['mail', '{期限|きげん}はいつまででしょうか。', '', '기한은 언제까지인가요?'],
+    ['mail', '{少々|しょうしょう}ご{相談|そうだん}したいことがございます。', '', '잠깐 상담드리고 싶은 게 있습니다.'],
+    ['mail', '{今|いま}、{少|すこ}しお{時間|じかん}よろしいでしょうか。', '', '지금 잠깐 시간 괜찮으세요?'],
+    ['mail', '{当初|とうしょ}の{予定|よてい}より{遅|おく}れる{見込|みこ}みです。', '', '원래 예정보다 늦어질 것 같습니다.'],
+    ['mail', '{申|もう}し{訳|わけ}ございません。〇〇でミスがありました。', '', '죄송합니다. 〇〇에서 실수가 있었습니다.'],
+    ['mail', '{承知|しょうち}しました。', '', '알겠습니다', '정중한 표현. 윗사람·고객에게도 씀'],
+    ['mail', '{恐|おそ}れ{入|い}りますが、', '', '죄송하지만,', '부탁 앞에 붙이는 말'],
+    ['mail', 'お{手数|てすう}をおかけしますが、', '', '번거롭게 해 드려 죄송하지만,'],
+    ['mail', 'ご{確認|かくにん}のほど、よろしくお{願|ねが}いいたします。', '', '확인 부탁드립니다.'],
+    ['mail', '{添付|てんぷ}ファイルをご{確認|かくにん}ください。', '', '첨부 파일을 확인해 주세요.'],
+    ['mail', '{確認|かくにん}が{取|と}れ{次第|しだい}、ご{連絡|れんらく}いたします。', '', '확인되는 대로 연락드리겠습니다.'],
+    ['mail', 'ご{教示|きょうじ}いただけますと{幸|さいわ}いです。', '', '알려 주시면 감사하겠습니다.'],
+    ['mail', '{取|と}り{急|いそ}ぎご{報告|ほうこく}まで。', '', '우선 급한 대로 보고드립니다.', '메일 끝맺음'],
+    ['mail', '{引|ひ}き{続|つづ}きよろしくお{願|ねが}いいたします。', '', '앞으로도 잘 부탁드립니다.'],
+    ['mail', '{本日|ほんじつ}の{作業|さぎょう}{報告|ほうこく}です。', '', '오늘 작업 보고입니다.'],
+    ['mail', '{悪|わる}い{報告|ほうこく}ほど{早|はや}く', '', '나쁜 소식일수록 빨리', '호렌소의 기본'],
+
+    // 회의·전화
+    ['meet', '{会議|かいぎ}', '회의', '회의'],
+    ['meet', '{打|う}ち{合|あ}わせ', '', '미팅, 협의'],
+    ['meet', '{定例|ていれい}', '정례', '정기 회의'],
+    ['meet', '{議題|ぎだい}', '의제', '회의 안건'],
+    ['meet', '{議事録|ぎじろく}', '의사록', '회의록'],
+    ['meet', '{資料|しりょう}', '자료', '자료'],
+    ['meet', '{共有|きょうゆう}', '공유', '공유'],
+    ['meet', '{画面|がめん}{共有|きょうゆう}', '화면공유', '화면 공유'],
+    ['meet', '{認識|にんしき}{合|あ}わせ', '', '서로 이해한 내용 맞추기'],
+    ['meet', '{検討|けんとう}', '검토', '검토'],
+    ['meet', '{回答|かいとう}', '회답', '답변'],
+    ['meet', '{不在|ふざい}', '부재', '자리에 없음'],
+    ['meet', '{一点|いってん}{質問|しつもん}よろしいでしょうか。', '', '한 가지 질문해도 될까요?'],
+    ['meet', '〇〇ということでしょうか。', '', '〇〇라는 뜻인가요?'],
+    ['meet', '{聞|き}き{取|と}れなかったので、もう{一度|いちど}お{願|ねが}いできますか。', '', '잘 못 들었는데, 한 번 더 말씀해 주시겠어요?'],
+    ['meet', '{少|すこ}しゆっくり{話|はな}していただけますか。', '', '조금 천천히 말씀해 주시겠어요?'],
+    ['meet', '{持|も}ち{帰|かえ}って{検討|けんとう}します。', '', '돌아가서 검토하겠습니다.'],
+    ['meet', '{後|のち}ほど{確認|かくにん}してご{回答|かいとう}します。', '', '나중에 확인하고 답변드리겠습니다.'],
+    ['meet', '{画面|がめん}は{見|み}えていますか。', '', '화면 보이세요?'],
+    ['meet', '{音声|おんせい}が{途切|とぎ}れています。', '', '소리가 끊기고 있어요.'],
+    ['meet', '{議事録|ぎじろく}は{私|わたし}が{作成|さくせい}します。', '', '회의록은 제가 작성하겠습니다.'],
+    ['meet', '{以上|いじょう}です。', '', '이상입니다.', '발언을 마칠 때'],
+    ['meet', '{折|お}り{返|かえ}しご{連絡|れんらく}いたします。', '', '다시 연락드리겠습니다.', '전화를 끊고 나중에 다시 걸 때'],
+    ['meet', 'お{電話|でんわ}{代|か}わりました。〇〇です。', '', '전화 바꿨습니다. 〇〇입니다.'],
+    ['meet', 'ただいま{席|せき}を{外|はず}しております。', '', '지금 자리를 비웠습니다.'],
+    ['meet', 'お{電話|でんわ}が{遠|とお}いようです。', '', '전화가 잘 안 들리는 것 같습니다.']
+  ];
+
+  /* ---------- 도우미 ---------- */
+  var RUBY_RE = /\{([^|{}]+)\|([^{}]*)\}/g;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function plainOf(m) { return m.replace(RUBY_RE, '$1'); }
+  function kanaOf(m) { return m.replace(RUBY_RE, '$2'); }
+  function rubyHtml(m) {
+    var out = '', last = 0, r;
+    RUBY_RE.lastIndex = 0;
+    while ((r = RUBY_RE.exec(m))) {
+      out += esc(m.slice(last, r.index));
+      out += '<ruby>' + esc(r[1]) + '<rt>' + esc(r[2]) + '</rt></ruby>';
+      last = RUBY_RE.lastIndex;
+    }
+    return out + esc(m.slice(last));
+  }
+  function toHira(s) {
+    return String(s).replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+  }
+  function norm(s) { return toHira(String(s || '').toLowerCase()).replace(/\s+/g, ''); }
+  function nowIso() { return new Date().toISOString(); }
+  function uid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function isIso(s) { return typeof s === 'string' && !isNaN(Date.parse(s)); }
+
+  var P = {
+    back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    circle: '<circle cx="12" cy="12" r="8"/>',
+    pencil: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/>',
+    trash: '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+    shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>'
+  };
+  function svg(p, size) {
+    size = size || 18;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  }
+
+  /* ---------- 저장 ---------- */
+  var LS_DATA = 'nihongo.data.v1';
+  var LS_UI = 'nihongo.ui.v1';
+  var DATA_PATH = 'nihongo/data.json';
+
+  function emptyData() { return { app: 'nihongo-cards', version: 1, words: [], learned: {} }; }
+  function normalize(raw) {
+    var out = emptyData();
+    if (!raw || typeof raw !== 'object') return out;
+    var map = {};
+    (Array.isArray(raw.words) ? raw.words : []).forEach(function (w) {
+      if (!w || typeof w !== 'object' || typeof w.id !== 'string' || !w.id) return;
+      var item;
+      if (w.deleted) item = { id: w.id, deleted: true, createdAt: isIso(w.createdAt) ? w.createdAt : nowIso(), updatedAt: isIso(w.updatedAt) ? w.updatedAt : nowIso() };
+      else {
+        if (typeof w.w !== 'string' || !w.w.trim()) return;
+        item = {
+          id: w.id, w: w.w.trim(), r: typeof w.r === 'string' ? w.r.trim() : '', k: typeof w.k === 'string' ? w.k.trim() : '',
+          m: typeof w.m === 'string' ? w.m.trim() : '', n: typeof w.n === 'string' ? w.n.trim() : '',
+          createdAt: isIso(w.createdAt) ? w.createdAt : nowIso(), updatedAt: isIso(w.updatedAt) ? w.updatedAt : nowIso()
+        };
+      }
+      var prev = map[item.id];
+      if (!prev || item.updatedAt > prev.updatedAt) map[item.id] = item;
+    });
+    out.words = Object.keys(map).sort().map(function (k) { return map[k]; });
+    if (raw.learned && typeof raw.learned === 'object') {
+      Object.keys(raw.learned).sort().forEach(function (id) {
+        var l = raw.learned[id];
+        if (l && typeof l === 'object' && isIso(l.at)) out.learned[id] = { on: !!l.on, at: l.at };
+      });
+    }
+    return out;
+  }
+  function merge(a, b) { // a = 이 기기, b = 저장소. 같은 항목은 나중에 바뀐 쪽, 같으면 저장소 쪽
+    var words = {};
+    a.words.forEach(function (w) { words[w.id] = w; });
+    b.words.forEach(function (w) { var x = words[w.id]; if (!x || w.updatedAt >= x.updatedAt) words[w.id] = w; });
+    var learned = {};
+    Object.keys(a.learned).forEach(function (id) { learned[id] = a.learned[id]; });
+    Object.keys(b.learned).forEach(function (id) { var x = learned[id]; if (!x || b.learned[id].at >= x.at) learned[id] = b.learned[id]; });
+    return normalize({ words: Object.keys(words).map(function (k) { return words[k]; }), learned: learned });
+  }
+  function dataJson(d) { return JSON.stringify(normalize(d)); }
+
+  function loadData() {
+    try { return normalize(JSON.parse(localStorage.getItem(LS_DATA) || 'null')); } catch (e) { return emptyData(); }
+  }
+  function saveData() { try { localStorage.setItem(LS_DATA, JSON.stringify(data)); } catch (e) { /* 무시 */ } }
+  function loadUi() {
+    var d = { cat: 'all', filter: 'all', practice: false, furi: true };
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_UI) || 'null');
+      if (s && typeof s === 'object') {
+        if (s.cat === 'all' || CATS.some(function (c) { return c.key === s.cat; })) d.cat = s.cat;
+        if (['all', 'todo', 'done'].indexOf(s.filter) >= 0) d.filter = s.filter;
+        d.practice = !!s.practice;
+        d.furi = s.furi !== false;
+      }
+    } catch (e) { /* 무시 */ }
+    return d;
+  }
+  function saveUi() {
+    try { localStorage.setItem(LS_UI, JSON.stringify({ cat: ui.cat, filter: ui.filter, practice: ui.practice, furi: ui.furi })); } catch (e) { /* 무시 */ }
+  }
+
+  var data = loadData();
+  var ui = loadUi();
+  ui.q = '';
+  ui.revealed = {};
+  ui.order = null;   // 섞었을 때의 순서 (id → 번호)
+  ui.modal = null;   // { kind: 'edit'|'delete', id, error }
+
+  /* ---------- 목록 만들기 ---------- */
+  function builtinEntries() {
+    return BUILTIN.map(function (b, i) {
+      var plain = plainOf(b[1]);
+      return {
+        id: 'b:' + plain, c: b[0], html: rubyHtml(b[1]), plain: plain, yomi: kanaOf(b[1]),
+        k: b[2] || '', m: b[3] || '', n: b[4] || '', phrase: /[。、]$/.test(plain) || plain.length > 9, mine: false, idx: i
+      };
+    });
+  }
+  var BUILT = builtinEntries();
+  function mineEntries() {
+    return data.words.filter(function (w) { return !w.deleted; })
+      .sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; })
+      .map(function (w, i) {
+        var html = w.r ? '<ruby>' + esc(w.w) + '<rt>' + esc(w.r) + '</rt></ruby>' : esc(w.w);
+        return { id: w.id, c: 'mine', html: html, plain: w.w, yomi: w.r || w.w, k: w.k, m: w.m, n: w.n, phrase: w.w.length > 9, mine: true, idx: -1 - i };
+      });
+  }
+  function allEntries() { return mineEntries().concat(BUILT); }
+  function isLearned(id) { return !!(data.learned[id] && data.learned[id].on); }
+
+  function visibleEntries() {
+    var q = norm(ui.q);
+    var list = allEntries().filter(function (e) {
+      if (ui.cat !== 'all' && e.c !== ui.cat) return false;
+      if (ui.filter === 'todo' && isLearned(e.id)) return false;
+      if (ui.filter === 'done' && !isLearned(e.id)) return false;
+      if (q) {
+        var hay = norm(e.plain + ' ' + e.yomi + ' ' + e.k + ' ' + e.m + ' ' + e.n);
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (ui.order) list.sort(function (a, b) { return (ui.order[a.id] || 0) - (ui.order[b.id] || 0); });
+    return list;
+  }
+
+  /* ---------- 화면 ---------- */
+  var app = document.getElementById('app');
+
+  function catLabel(key) { for (var i = 0; i < CATS.length; i++) if (CATS[i].key === key) return CATS[i].label; return ''; }
+
+  function renderShell() {
+    app.innerHTML =
+      '<header class="top">' +
+        '<div class="titlebox"><a class="back" href="../" aria-label="리마인더로 돌아가기">' + svg(P.back) + '<span class="lbl">리마인더</span></a>' +
+        '<h1>일본어 단어장</h1></div>' +
+        '<div class="head-right"><p class="sync" id="sync"><span class="dot"></span><span class="t"></span></p>' +
+        '<button type="button" class="btn-primary" data-act="add">' + svg(P.plus) + '단어 추가</button></div>' +
+      '</header>' +
+      '<section class="tools" aria-label="찾기와 보기 설정">' +
+        '<label class="sr-only" for="q">검색</label>' +
+        '<input class="search" id="q" type="search" placeholder="한자·읽기·한국 한자음·뜻으로 검색" autocomplete="off">' +
+        '<div class="chips" id="chips" role="group" aria-label="분류"></div>' +
+        '<div class="row2">' +
+          '<div class="seg" id="filter" role="group" aria-label="외운 단어 보기"></div>' +
+          '<div class="toggles" id="toggles"></div>' +
+        '</div>' +
+        '<div class="progress-line" id="progress"></div>' +
+      '</section>' +
+      '<div class="grid" id="grid"></div>';
+    document.getElementById('q').addEventListener('input', function (e) { ui.q = e.target.value; renderList(); });
+  }
+
+  function renderControls() {
+    var all = allEntries();
+    var counts = { all: all.length };
+    all.forEach(function (e) { counts[e.c] = (counts[e.c] || 0) + 1; });
+    var chips = [{ key: 'all', label: '전체' }].concat(CATS);
+    document.getElementById('chips').innerHTML = chips.map(function (c) {
+      return '<button type="button" class="chip-btn" data-act="cat" data-cat="' + c.key + '" aria-pressed="' + (ui.cat === c.key) + '">' +
+        esc(c.label) + '<span class="n">' + (counts[c.key] || 0) + '</span></button>';
+    }).join('');
+    document.getElementById('filter').innerHTML = [['all', '전체'], ['todo', '아직'], ['done', '외운 단어']].map(function (f) {
+      return '<button type="button" data-act="filter" data-filter="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + '</button>';
+    }).join('');
+    document.getElementById('toggles').innerHTML =
+      '<button type="button" class="tog" data-act="furi" aria-pressed="' + ui.furi + '"><span class="sw"></span>후리가나</button>' +
+      '<button type="button" class="tog" data-act="practice" aria-pressed="' + ui.practice + '"><span class="sw"></span>뜻 가리기</button>' +
+      (ui.practice ? '<button type="button" class="btn-line" data-act="shuffle">' + svg(P.shuffle, 16) + '섞기</button>' : '');
+    document.body.classList.toggle('no-furi', !ui.furi);
+
+    var scope = all.filter(function (e) { return ui.cat === 'all' || e.c === ui.cat; });
+    var got = scope.filter(function (e) { return isLearned(e.id); }).length;
+    var pct = scope.length ? Math.round(got / scope.length * 100) : 0;
+    document.getElementById('progress').innerHTML =
+      '<span>' + (ui.cat === 'all' ? '전체' : esc(catLabel(ui.cat))) + ' 외운 단어 <b>' + got + '</b> / ' + scope.length + '</span>' +
+      '<div class="bar" aria-hidden="true"><div style="width:' + pct + '%"></div></div>';
+  }
+
+  function cardHtml(e) {
+    var learned = isLearned(e.id);
+    var hidden = ui.practice && !ui.revealed[e.id];
+    var h = '<article class="card' + (learned ? ' learned' : '') + '">';
+    h += '<div class="card-top"><span class="cat' + (e.mine ? ' mine' : '') + '">' + esc(catLabel(e.c)) + '</span></div>';
+    h += '<p class="ja' + (e.phrase ? ' phrase' : '') + (hidden ? ' hide-furi' : '') + '" lang="ja">' + e.html + '</p>';
+    if (e.mine && !/<rt>/.test(e.html) && e.yomi && e.yomi !== e.plain && !hidden) h += '<p class="yomi-line" lang="ja">' + esc(e.yomi) + '</p>';
+    if (hidden) {
+      h += '<button type="button" class="reveal" data-act="reveal" data-id="' + esc(e.id) + '">눌러서 읽기·뜻 보기</button>';
+    } else {
+      h += '<div class="meta">';
+      if (e.k) h += '<span class="hanja">한자음 <b>' + esc(e.k) + '</b></span>';
+      if (e.m) h += '<p class="mean">' + esc(e.m) + '</p>';
+      if (e.n) h += '<p class="note">' + esc(e.n) + '</p>';
+      h += '</div>';
+    }
+    h += '<div class="card-foot">' +
+      '<button type="button" class="learn-btn" data-act="learn" data-id="' + esc(e.id) + '" aria-pressed="' + learned + '">' +
+        svg(learned ? P.check : P.circle, 18) + (learned ? '외웠어요' : '외웠으면 체크') + '</button>';
+    if (e.mine) {
+      h += '<div class="icon-btns">' +
+        '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 수정">' + svg(P.pencil, 16) + '</button>' +
+        '<button type="button" class="icon-btn" data-act="delete" data-id="' + esc(e.id) + '" aria-label="' + esc(e.plain) + ' 삭제">' + svg(P.trash, 16) + '</button></div>';
+    }
+    h += '</div></article>';
+    return h;
+  }
+
+  function renderList() {
+    var list = visibleEntries();
+    var grid = document.getElementById('grid');
+    if (!list.length) {
+      var msg = ui.q ? '찾는 단어가 없어요. 오른쪽 위 \'단어 추가\'로 직접 넣을 수 있어요.'
+        : ui.cat === 'mine' && ui.filter === 'all' ? '아직 추가한 단어가 없어요. 업무 중에 모르는 단어를 만나면 \'단어 추가\'로 넣어 보세요.'
+        : ui.filter === 'done' ? '아직 외운 단어가 없어요.' : '모두 외웠어요!';
+      grid.innerHTML = '<p class="empty">' + esc(msg) + '</p>';
+      return;
+    }
+    grid.innerHTML = list.map(cardHtml).join('');
+  }
+
+  function render() { renderControls(); renderList(); renderModal(); renderSync(); }
+
+  /* ---------- 단어 추가 · 수정 · 삭제 창 ---------- */
+  var modalEl = null;
+  function closeModal() { ui.modal = null; renderModal(); }
+  function renderModal() {
+    if (modalEl) { modalEl.remove(); modalEl = null; }
+    if (!ui.modal) return;
+    var m = ui.modal;
+    var w = m.id ? data.words.filter(function (x) { return x.id === m.id; })[0] : null;
+    modalEl = document.createElement('div');
+    modalEl.className = 'overlay';
+    if (m.kind === 'delete') {
+      modalEl.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h">' +
+        '<h2 id="dlg-h">단어를 지울까요?</h2>' +
+        '<p><span lang="ja">' + esc(w ? w.w : '') + '</span> 을(를) 단어장에서 지워요.</p>' +
+        '<div class="dialog-btns"><button type="button" class="btn-line" data-act="close">취소</button>' +
+        '<button type="button" class="btn-danger" data-act="confirm-delete">지우기</button></div></div>';
+    } else {
+      var v = m.draft || (w ? { w: w.w, r: w.r, k: w.k, m: w.m, n: w.n } : { w: '', r: '', k: '', m: '', n: '' });
+      modalEl.innerHTML = '<form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h" data-form="word" autocomplete="off">' +
+        '<h2 id="dlg-h">' + (w ? '단어 수정' : '단어 추가') + '</h2>' +
+        (m.error ? '<p class="form-msg">' + esc(m.error) + '</p>' : '') +
+        '<label class="field">일본어 <small>업무에서 본 그대로 (예: 棚卸)</small><input class="input" name="w" lang="ja" maxlength="80" value="' + esc(v.w) + '"></label>' +
+        '<label class="field">읽기 <small>히라가나 (예: たなおろし) · 후리가나로 표시돼요</small><input class="input" name="r" lang="ja" maxlength="80" value="' + esc(v.r) + '"></label>' +
+        '<label class="field">한국 한자음 <small>선택 (예: 붕사)</small><input class="input" name="k" maxlength="40" value="' + esc(v.k) + '"></label>' +
+        '<label class="field">뜻<input class="input" name="m" maxlength="120" value="' + esc(v.m) + '"></label>' +
+        '<label class="field">메모 <small>선택 · 어디서 봤는지, 예문 등</small><input class="input" name="n" maxlength="200" value="' + esc(v.n) + '"></label>' +
+        '<div class="dialog-btns"><button type="button" class="btn-line" data-act="close">취소</button>' +
+        '<button type="submit" class="btn-primary">저장</button></div></form>';
+    }
+    document.body.appendChild(modalEl);
+    var first = modalEl.querySelector('input[name="w"]') || modalEl.querySelector('[data-act="close"]');
+    if (first) first.focus();
+  }
+
+  function saveWord(form) {
+    var fd = new FormData(form);
+    var v = { w: String(fd.get('w') || '').trim(), r: String(fd.get('r') || '').trim(), k: String(fd.get('k') || '').trim(), m: String(fd.get('m') || '').trim(), n: String(fd.get('n') || '').trim() };
+    if (!v.w) { ui.modal.error = '일본어를 적어 주세요.'; ui.modal.draft = v; renderModal(); return; }
+    if (!v.m) { ui.modal.error = '뜻을 적어 주세요.'; ui.modal.draft = v; renderModal(); return; }
+    var t = nowIso();
+    if (ui.modal.id) {
+      data.words = data.words.map(function (x) {
+        return x.id === ui.modal.id ? { id: x.id, w: v.w, r: v.r, k: v.k, m: v.m, n: v.n, createdAt: x.createdAt, updatedAt: t } : x;
+      });
+      toast('고쳤어요');
+    } else {
+      data.words.push({ id: uid(), w: v.w, r: v.r, k: v.k, m: v.m, n: v.n, createdAt: t, updatedAt: t });
+      toast('\'내 단어\'에 추가했어요');
+    }
+    data = normalize(data);
+    changed();
+    ui.modal = null;
+    render();
+  }
+
+  /* ---------- 동작 ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el) {
+      if (modalEl && ev.target === modalEl) closeModal();
+      return;
+    }
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+    if (act === 'cat') { ui.cat = el.getAttribute('data-cat'); ui.order = null; saveUi(); render(); }
+    else if (act === 'filter') { ui.filter = el.getAttribute('data-filter'); saveUi(); render(); }
+    else if (act === 'furi') { ui.furi = !ui.furi; saveUi(); render(); }
+    else if (act === 'practice') { ui.practice = !ui.practice; ui.revealed = {}; if (!ui.practice) ui.order = null; saveUi(); render(); }
+    else if (act === 'shuffle') {
+      ui.order = {}; ui.revealed = {};
+      allEntries().forEach(function (e) { ui.order[e.id] = Math.random(); });
+      render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    else if (act === 'reveal') { ui.revealed[id] = true; renderList(); }
+    else if (act === 'learn') {
+      data.learned[id] = { on: !isLearned(id), at: nowIso() };
+      changed(); renderControls(); renderList();
+    }
+    else if (act === 'add') { ui.modal = { kind: 'edit', id: null }; renderModal(); }
+    else if (act === 'edit') { ui.modal = { kind: 'edit', id: id }; renderModal(); }
+    else if (act === 'delete') { ui.modal = { kind: 'delete', id: id }; renderModal(); }
+    else if (act === 'close') { closeModal(); }
+    else if (act === 'confirm-delete') {
+      var t = nowIso();
+      data.words = data.words.map(function (x) { return x.id === ui.modal.id ? { id: x.id, deleted: true, createdAt: x.createdAt, updatedAt: t } : x; });
+      data = normalize(data);
+      changed(); ui.modal = null; render(); toast('지웠어요');
+    }
+  });
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target.closest('form[data-form="word"]');
+    if (!f) return;
+    ev.preventDefault();
+    saveWord(f);
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.modal) closeModal(); });
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- 동기화 (리마인더의 GitHub 연결을 함께 씀) ---------- */
+  var syncState = { kind: 'off', msg: '' };
+  var syncing = false, again = false, timer = null, dirty = false;
+
+  function conn() {
+    try {
+      var s = JSON.parse(localStorage.getItem('newtab-reminder-sync') || 'null');
+      var token = localStorage.getItem('newtab-reminder-token') || '';
+      if (s && typeof s.owner === 'string' && typeof s.repo === 'string' && s.owner && s.repo && token) return { owner: s.owner, repo: s.repo, token: token };
+    } catch (e) { /* 무시 */ }
+    return null;
+  }
+  function renderSync() {
+    var el = document.getElementById('sync');
+    if (!el) return;
+    var map = {
+      off: ['', '이 기기에만 저장 중'],
+      busy: ['', '동기화 중…'],
+      ok: ['ok', '동기화됨'],
+      offline: ['warn', '오프라인 · 나중에 맞춰요'],
+      error: ['bad', '동기화 오류']
+    };
+    var s = map[syncState.kind] || map.off;
+    el.querySelector('.dot').className = 'dot ' + s[0];
+    el.querySelector('.t').textContent = s[1];
+    el.title = syncState.kind === 'off' ? '리마인더에서 동기화를 연결하면 이 단어장도 자동으로 맞춰져요.' : (syncState.msg || s[1]);
+  }
+  function setSync(kind, msg) { syncState = { kind: kind, msg: msg || '' }; renderSync(); }
+
+  function b64encode(s) {
+    var bytes = new TextEncoder().encode(s), bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function api(c, method, body) {
+    return fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + '/contents/' + DATA_PATH, {
+      method: method,
+      headers: { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      body: body ? JSON.stringify(body) : undefined
+    });
+  }
+
+  async function runSync() {
+    var c = conn();
+    if (!c) { setSync('off'); return; }
+    if (syncing) { again = true; return; }
+    syncing = true;
+    if (syncState.kind !== 'ok' || dirty) setSync('busy');
+    try {
+      var done = false;
+      for (var attempt = 0; attempt < 4 && !done; attempt++) {
+        var res = await api(c, 'GET');
+        var remote = null, sha = null;
+        if (res.status === 200) {
+          var j = await res.json();
+          sha = j.sha;
+          var parsed = null;
+          try { parsed = JSON.parse(b64decode(j.content || '')); } catch (e) { parsed = null; }
+          if (!parsed || parsed.app !== 'nihongo-cards') throw { status: 0, message: '저장소의 ' + DATA_PATH + ' 파일을 읽을 수 없어요.' };
+          remote = normalize(parsed);
+        } else if (res.status !== 404) {
+          throw { status: res.status };
+        }
+        var merged = remote ? merge(data, remote) : normalize(data);
+        var mj = dataJson(merged);
+        if (mj !== dataJson(data)) { data = merged; saveData(); if (!ui.modal) { renderControls(); renderList(); } }
+        if (!remote || mj !== dataJson(remote)) {
+          var body = { message: '단어장 동기화 ' + nowIso(), content: b64encode(JSON.stringify(merged, null, 1)) };
+          if (sha) body.sha = sha;
+          var put = await api(c, 'PUT', body);
+          if (put.status === 409 || put.status === 422) continue;
+          if (!put.ok) throw { status: put.status };
+        }
+        done = true;
+      }
+      if (!done) throw { status: 409, message: '다른 기기와 동시에 저장하느라 맞추지 못했어요.' };
+      dirty = false;
+      setSync('ok');
+    } catch (e) {
+      if (e && typeof e.status === 'number') {
+        var msg = e.message || (e.status === 401 ? '토큰이 맞지 않아요. 리마인더의 동기화 설정을 확인해 주세요.'
+          : e.status === 403 || e.status === 429 ? '권한이 없거나 요청이 너무 많아요.'
+          : e.status === 404 ? '저장소를 찾을 수 없어요.' : 'GitHub 응답 오류(' + e.status + ')');
+        setSync('error', msg);
+      } else {
+        setSync('offline', '인터넷에 다시 연결되면 맞춰요. 그동안 바꾼 내용은 이 기기에 저장돼 있어요.');
+      }
+    } finally {
+      syncing = false;
+      if (again) { again = false; schedule(300); }
+    }
+  }
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(runSync, ms); }
+  function changed() { saveData(); dirty = true; if (conn()) schedule(1200); }
+
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') schedule(200); });
+  window.addEventListener('online', function () { schedule(200); });
+  window.addEventListener('storage', function (e) {
+    if (e.key === LS_DATA) { data = loadData(); if (!ui.modal) { renderControls(); renderList(); } }
+  });
+
+  renderShell();
+  render();
+  runSync();
+})();
+</script>
+</body>
+</html>
